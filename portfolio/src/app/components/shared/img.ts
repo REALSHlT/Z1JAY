@@ -6,10 +6,10 @@ import { IMAGES, srcsetFor, fallbackFor } from '../../data/images';
  * width/height（避免版面位移 CLS）與 lazy loading。
  *
  * host 與 <picture> 都是 display:contents — 讓 <img> 直接參與父層排版，
- * 沿用原本的 w-full / h-full / object-cover 等 class，不需要改動既有版型。
+ * 尺寸與裁切由 imgClass 指到的樣式決定。
  *
  * 用法：<app-img name="Order" alt="《Order》" sizes="(min-width:768px) 60vw, 100vw"
- *                imgClass="w-full h-full object-cover" />
+ *                imgClass="shot-duo" />
  */
 @Component({
   selector: 'app-img',
@@ -26,9 +26,8 @@ import { IMAGES, srcsetFor, fallbackFor } from '../../data/images';
         [alt]="alt()"
         [attr.width]="dim().w"
         [attr.height]="dim().h"
-        [attr.loading]="priority() ? null : 'lazy'"
-        [attr.fetchpriority]="priority() ? 'high' : null"
-        [attr.decoding]="priority() ? null : 'async'"
+        loading="lazy"
+        decoding="async"
         [class]="imgClass()" />
     </picture>
   `,
@@ -40,8 +39,6 @@ export class Img {
   /** CSS sizes 屬性 — 告訴瀏覽器這張圖在各斷點的顯示寬度，才挑得到對的檔案 */
   readonly sizes = input('100vw');
   readonly imgClass = input('');
-  /** 首屏圖片設 true：改為 eager + fetchpriority=high */
-  readonly priority = input(false);
 
   readonly avif = computed(() => srcsetFor(this.name(), 'avif'));
   readonly webp = computed(() => srcsetFor(this.name(), 'webp'));

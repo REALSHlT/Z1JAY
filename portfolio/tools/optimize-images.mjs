@@ -2,6 +2,7 @@
  * 產生響應式圖檔。
  *
  *   node tools/optimize-images.mjs        （或 npm run images）
+ *   node tools/optimize-images.mjs a b    只處理 a、b 兩張（檔名不含副檔名）
  *
  * 來源：public/assets/images/*.{jpg,png}
  * 輸出：public/assets/images/opt/{name}-{w}.{avif,webp} + 一張最大尺寸的 .jpg 後備
@@ -25,7 +26,11 @@ const WIDTHS = [400, 800, 1200, 1600];
 
 await mkdir(OUT, { recursive: true });
 
-const files = (await readdir(SRC)).filter((f) => /\.(jpe?g|png)$/i.test(f));
+/** 只處理指定的檔名（不含副檔名）；不給參數就全部重跑 */
+const only = new Set(process.argv.slice(2));
+const files = (await readdir(SRC))
+  .filter((f) => /\.(jpe?g|png)$/i.test(f))
+  .filter((f) => only.size === 0 || only.has(path.basename(f, path.extname(f))));
 const manifest = {};
 let srcTotal = 0;
 let outTotal = 0;

@@ -1,1 +1,118 @@
-:host { display: block; }
+/* Blender 工具：黑底上的弧形展牆。
+   每張圖離畫面中央幾格由 appRail 寫成 --q（中央是 0），彎曲全部從它算出來：
+   圖排在一個圓柱的內側，每隔一張轉 20 度。半徑 = 一格的寬度 ÷ (2 × tan 10°)，相鄰兩張的邊剛好接上。 */
+
+.wall {
+  /* 圖寬：讓整區剛好一個螢幕高（380px 是標題、名字、說明佔掉的） */
+  --w: min(max(300px, calc((100svh - 380px) * 1.32)), 82vw);
+  --pitch: calc(var(--w) + 12px);
+  --r: calc(var(--pitch) * 2.836);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  padding-block: 88px 56px;
+  background: rgb(var(--ink-rgb));
+  color: rgb(var(--paper-rgb));
+  overflow: clip;
+}
+
+.sec-title, .names, .notes { padding-inline: var(--gutter); }
+
+/* ── 弧形牆 ── */
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* 兩側的圖比較靠近、看起來比較大，要留高度給它們和說明文字 */
+  height: calc(var(--w) * .72 + 44px);
+  padding-inline: calc(50% - var(--w) / 2);
+  perspective: calc(var(--w) * 1.65);
+}
+
+/* 外層只負責排隊和對齊，變形放在裡面的圖上，觸控的吸附位置才不會跟著跑 */
+.tile {
+  flex: none;
+  width: var(--w);
+  transform-style: preserve-3d;
+  /* 圖往後退了一點，外層會擋在它前面接走滑鼠 */
+  pointer-events: none;
+}
+
+app-shot {
+  --turn: calc(var(--q, 0) * 20deg);
+  transform:
+    translateX(calc(sin(var(--turn)) * var(--r) - var(--q, 0) * var(--pitch)))
+    translateZ(calc((1 - cos(var(--turn))) * var(--r) - var(--w) * .09))
+    rotateY(calc(var(--turn) * -1));
+  /* 捲進來時兩側的圖從外面收攏 */
+  translate: calc((1 - min(var(--p, 1) * 2.2, 1)) * var(--q, 0) * 17vw) 0;
+  will-change: transform;
+  pointer-events: auto;
+}
+
+figcaption { padding-top: 8px; font-size: 15px; font-weight: 500; line-height: 1.5; }
+
+@media (hover: none) {
+  .rail { scroll-snap-type: x mandatory; }
+  .tile { scroll-snap-align: center; }
+}
+
+/* ── 工具名字：選到的拉寬，沒選到的縮窄 ── */
+.names {
+  display: flex;
+  align-items: baseline;
+  gap: 4vw;
+  margin-top: 8px;
+  font: 900 min(8.8vw, 72px) / 1.1 var(--font-wide);
+  /* 只有一個工具時名字不是按鈕，直接用拉寬的樣子 */
+  font-stretch: 150%;
+  letter-spacing: -.03em;
+}
+
+button {
+  min-height: 44px;
+  font-stretch: 50%;
+  letter-spacing: .01em;
+  /* 要用不透明的灰：縮窄後字母會碰在一起，半透明會透出重疊的地方 */
+  color: #82827f;
+  transition: font-stretch .5s cubic-bezier(.2, .7, .2, 1), letter-spacing .5s, color .3s;
+
+  &:hover { color: rgb(var(--paper-rgb)); }
+  &[aria-pressed=true] { font-stretch: 150%; letter-spacing: -.03em; color: rgb(var(--paper-rgb)); }
+}
+
+/* ── 說明：兩份疊在同一格，切換時高度不會跳 ── */
+.notes {
+  display: grid;
+  margin-top: 8px;
+
+  > div {
+    grid-area: 1 / 1;
+    max-width: 30em;
+    visibility: hidden;
+    &.on { visibility: visible; }
+  }
+  p { font-size: 17px; font-weight: 500; line-height: 1.75; text-wrap: pretty; }
+  a + a { margin-left: 24px; }
+}
+
+@media (min-width: 840px) {
+  .wall {
+    --w: min(max(300px, calc((100svh - 380px) * 1.32)), 60vw);
+    min-height: 100svh;
+    padding-block: 80px 32px;
+  }
+  .names { gap: 32px; margin-top: 0; }
+}
+
+@media (min-width: 1200px) {
+  .wall { grid-template-columns: minmax(0, 1fr) 28em; }
+  .sec-title, .rail { grid-column: 1 / -1; }
+  /* 兩個名字並排總共約 9.8 個字寬，扣掉右欄和留白後剛好放得下 */
+  .names { font-size: min(calc((100vw - 590px) / 9.85), 104px); }
+  .notes { padding-left: 0; min-height: 132px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}

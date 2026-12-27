@@ -1,0 +1,70 @@
+/* 經歷：一疊一樣寬、高度會變的年份。預設是全部展開；動態由 experience.ts 寫高度、字級、字寬和 --o（展開量）。 */
+
+.career {
+  padding: 88px var(--gutter) 96px;
+  background: rgb(var(--paper-rgb));
+}
+
+ol {
+  margin-top: 24px;
+  /* 列高一直在變，不讓瀏覽器自作主張修正捲動位置 */
+  overflow-anchor: none;
+}
+
+li {
+  display: grid;
+  row-gap: 14px;
+  align-content: start;
+  padding-bottom: 56px;
+}
+
+h3 { container-type: inline-size; }
+h3 span {
+  /* 行高壓到數字的高度：Anybody 900 的數字高 .688em */
+  display: block;
+  width: max-content;
+  height: .688em;
+  font: 900 36.4cqw / 1 var(--font-wide);
+  font-stretch: 100%;
+  white-space: nowrap;
+}
+/* 行高 1 時，數字上緣離行框頂端 .09em */
+h3 span { text-indent: 0; translate: 0 -.09em; }
+b { font-weight: inherit; }
+
+.text { min-width: 0; font-size: clamp(17px, 1.15vw, 22px); }
+.head h4 { font-size: clamp(20px, 2.3vw, 38px); font-weight: 900; line-height: 1.3; }
+p { font-weight: 500; line-height: 1.7; text-wrap: pretty; }
+.head p { margin-top: 2px; }
+.more { padding-top: 12px; max-width: 38em; }
+.other { margin-top: 14px; }
+.other h4 { display: inline; margin-right: 12px; font-size: inherit; font-weight: 900; line-height: 1.7; }
+.other h4 + p { display: inline; }
+.textlink { vertical-align: baseline; min-height: 0; }
+
+.certs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 24px; font-size: clamp(17px, 1.15vw, 22px); font-weight: 500; }
+.certs strong { flex-basis: 100%; font-size: clamp(20px, 2.3vw, 38px); font-weight: 900; line-height: 1.3; }
+.certs .textlink { min-height: 44px; }
+
+@media (min-width: 600px) {
+  .career { --num: min(48%, 92svh); --between: clamp(24px, 3.6vw, 64px); }
+  .certs { margin-left: calc(var(--num) + var(--between)); }
+  li {
+    /* 拉到最高時大約是欄寬的 .46，矮的畫面要跟著縮，才不會一年就佔滿 */
+    grid-template-columns: var(--num) minmax(0, 1fr);
+    column-gap: var(--between);
+  }
+  /* 標題的字頂對齊數字的頂端 */
+  .head { margin-top: -.3em; }
+}
+
+:host-context(html.motion-ok) {
+  li { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; padding-bottom: 32px; }
+  .text { min-height: 0; overflow: clip; }
+  .more { opacity: var(--o, 1); }
+  .certs { translate: 0 var(--slack, 0); }
+  /* 只有最後一個數字每年不同，展開時換成重點色 */
+  b { color: color-mix(in srgb, rgb(var(--accent-rgb)) calc(var(--o, 0) * 100%), rgb(var(--ink-rgb))); }
+
+  @media (min-width: 600px) { li { grid-template-rows: minmax(0, 1fr); padding-bottom: 20px; } }
+}

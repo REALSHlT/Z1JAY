@@ -1,0 +1,17 @@
+dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 16px;
+  background: rgb(var(--ink-rgb));
+  color: rgb(var(--paper-rgb));
+
+  &[open] { display: grid; place-items: center; }
+  &::backdrop { background: transparent; }
+}
+
+figure { display: grid; justify-items: center; gap: 16px; }
+img { display: block; max-width: 100%; max-height: calc(100dvh - 160px); object-fit: contain; }
+figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; font-weight: 500; line-height: 1.6; }
+.cta:hover { background: rgb(var(--paper-rgb)); }

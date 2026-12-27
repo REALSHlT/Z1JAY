@@ -1,33 +1,26 @@
 <!-- 鍵盤使用者可直接跳過導覽列到主要內容 -->
 <a href="#hero" class="skip-link">跳到主要內容</a>
 
-<app-preloader></app-preloader>
-
-<!-- 捲動進度條 — 由 --scroll-progress 這個 CSS 變數驅動（MotionService 每幀寫入，不經變更偵測） -->
-<div class="scroll-progress" aria-hidden="true"><i></i></div>
-
-<div class="bg-ambient"></div>
-
-<!-- Custom cursor (desktop only; transform written directly in app.ts, styled in styles.scss) -->
-<div #cursorDot  class="cursor-dot"  aria-hidden="true"></div>
-<div #cursorRing class="cursor-ring" aria-hidden="true"></div>
+<!-- 縮圖上色用的濾鏡：先轉灰階，再把暗到亮對應到 #141414 → #1f4a4c → #a3bab8 → #f1f1ee。
+     不能用 display:none 藏，有些瀏覽器會連濾鏡一起停掉。 -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="duo" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0" />
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues=".078 .122 .639 .945" />
+      <feFuncG type="table" tableValues=".078 .290 .729 .945" />
+      <feFuncB type="table" tableValues=".078 .298 .722 .933" />
+    </feComponentTransfer>
+  </filter>
+</svg>
 
 <app-nav></app-nav>
-<main id="main" class="w-full pb-20 lg:pb-0">
+<main id="main">
   <app-hero></app-hero>
-  <!-- 敘事動線：看見作品 → 相信能力 → 我做的工具 → 完整產品
-       → 認識這個人 → 查核經歷 → 動手玩玩看 → 資歷 → 談合作 -->
   <app-projects></app-projects>
-  <app-skills></app-skills>
   <app-tools></app-tools>
   <app-products></app-products>
-  <app-about></app-about>
   <app-experience></app-experience>
-  <app-ai-lab></app-ai-lab>
-  <app-pose-lab></app-pose-lab>
-  <app-certifications></app-certifications>
-  <app-collaborate></app-collaborate>
   <app-contact></app-contact>
 </main>
-<app-footer></app-footer>
 <app-cert-modal></app-cert-modal>

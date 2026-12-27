@@ -1,1 +1,100 @@
-:host { display: block; }
+/* AI 產品：切成六條的貼圖牆，下面是跟著伸縮的大字。 */
+
+.ai {
+  background: rgb(var(--paper-rgb));
+}
+
+.sec-title { padding: 88px var(--gutter) 24px; }
+p { font-size: 17px; font-weight: 500; line-height: 1.75; text-wrap: pretty; }
+
+/* ── Snapbrify ── */
+.pin {
+  display: grid;
+  grid-template: minmax(280px, 1fr) auto auto / minmax(0, 1fr);
+  min-height: 100svh;
+}
+.stage { position: relative; overflow: clip; touch-action: pan-y; }
+
+/* 六層都鋪滿、對齊同一格，只裁左緣；後面的蓋住前面的，切線兩側的草就接得起來 */
+.layer {
+  --slant: 12svh;
+  --edge: calc(var(--i) / 6 * 100%);
+  position: absolute;
+  inset: 0;
+  /* 圖是 562 × 682，只有左右接得起來，高度要一直蓋得住整個長條 */
+  --tile: auto clamp(460px, 80svh, 860px);
+  background: var(--duo) 0 0 / var(--tile);
+  clip-path: polygon(calc(var(--edge) + var(--slant) / 2) 0, 100% 0, 100% 100%, calc(var(--edge) - var(--slant) / 2) 100%);
+
+  &:first-child { clip-path: none; }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--raw) 0 0 / var(--tile);
+    clip-path: circle(0 at var(--x, 50%) var(--y, 100%));
+    transition: clip-path .7s cubic-bezier(.2, .7, .2, 1);
+  }
+  &.on::after { clip-path: circle(150% at var(--x, 50%) var(--y, 100%)); }
+}
+
+li {
+  --edge: calc(var(--i) / 6 * 100%);
+  --wide: calc(100% / 6);
+  position: absolute;
+  left: max(0px, var(--edge) - var(--slant, 12svh) / 2);
+  bottom: 0;
+  max-width: var(--wide);
+  z-index: 1;
+}
+button { text-align: left; }
+li button {
+  display: grid;
+  min-height: 44px;
+  align-content: center;
+  padding: 8px 16px;
+  background: rgb(var(--ink-rgb));
+  color: rgb(var(--paper-rgb));
+  font-size: 15px;
+  line-height: 1.6;
+
+  strong { font-weight: 900; white-space: nowrap; }
+  span { display: none; }
+}
+.on button span { display: block; }
+
+.word {
+  display: flex;
+  padding: 0 var(--gutter);
+  font: 900 min(17vw, 25svh) / .98 var(--font-wide);
+  font-stretch: 100%;
+  white-space: nowrap;
+  overflow: clip;
+  contain: layout paint;
+}
+
+.copy {
+  display: grid;
+  gap: 12px 48px;
+  padding: 12px var(--gutter) 28px;
+
+  p { max-width: 34em; }
+}
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+
+@media (max-width: 839px) {
+  /* 窄螢幕的細條放不下名字，只標撐開的那一條 */
+  li:not(.on) { opacity: 0; pointer-events: none; }
+}
+@media (min-width: 840px) {
+  .copy { grid-template-columns: 1fr auto; align-items: center; }
+}
+
+:host-context(html.motion-ok) {
+  /* 夠高才釘住；太矮的畫面放不下整組，照一般的方式捲過去 */
+  @media (min-height: 560px) {
+    .snap { height: 270svh; }
+    .pin { position: sticky; top: 0; height: 100svh; }
+  }
+}

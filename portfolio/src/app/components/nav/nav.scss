@@ -1,0 +1,28 @@
+/* 高度 64px — 每一區上方的留白都要比它高，標題才不會被蓋住 */
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 64px;
+  padding-inline: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  /* 離開大字舞台後，底下是一般內容，頂欄自己也變成毛玻璃 */
+  &.frost { border: 0; box-shadow: none; transition: background-color .3s, color .3s; }
+  &.dark { color: rgb(var(--paper-rgb)); background: rgb(var(--ink-rgb) / .64); }
+}
+
+nav { display: flex; gap: clamp(12px, 2.4vw, 36px); }
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 900;
+  text-underline-offset: .3em;
+
+  &:hover, &[aria-current] { text-decoration: underline; }
+}

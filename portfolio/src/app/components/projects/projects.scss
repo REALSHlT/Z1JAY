@@ -1,0 +1,136 @@
+/* 3D 動畫：散落的展牆。
+   所有位置都以 --u（牆高的 1%）為單位，整面牆會跟著螢幕高度等比縮放；
+   每張圖的 --l --t --w（寬版）與 --l-n --t-n --w-n（手機）由 projects.ts 給。 */
+
+.salon {
+  --u: clamp(3.4px, 1.066vw, 6px);
+  /* 手機上標題放在牆的上方，牆整個往下讓 */
+  --head: 260px;
+  padding-top: 64px;
+  background: rgb(var(--paper-rgb));
+}
+
+.plane {
+  position: relative;
+  height: calc(100 * var(--u) + var(--head) + 24px);
+  width: calc(var(--len-n) * var(--u));
+  /* 圖滑進來時會超出右緣，不裁掉的話可捲的長度會跟著變 */
+  overflow: clip;
+}
+
+/* ── 標題 ── */
+.head {
+  position: sticky;
+  left: var(--gutter);
+  width: calc(100vw - 2 * var(--gutter));
+  max-width: 440px;
+  padding-top: 24px;
+
+  p { margin-block: 12px 16px; max-width: 24em; }
+}
+p { font-size: 17px; font-weight: 500; line-height: 1.75; text-wrap: pretty; }
+
+/* ── 背後的巨字：牆往左走，它走得慢一點 ── */
+.word {
+  position: absolute;
+  left: 0;
+  top: var(--head);
+  font: 900 calc(118 * var(--u)) / .8 var(--font-wide);
+  font-stretch: 150%;
+  color: rgb(var(--paper-deep-rgb));
+  white-space: nowrap;
+  translate: calc(var(--rail, 0) * (var(--len-n) - 250) * var(--u)) 0;
+}
+
+/* ── 圖 ── */
+.piece {
+  position: absolute;
+  left: calc(var(--l-n) * var(--u));
+  top: calc(var(--t-n) * var(--u) + var(--head));
+  width: calc(var(--w-n) * var(--u));
+}
+
+figcaption {
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.project {
+  /* 直式海報很窄，說明文字可以比圖寬 */
+  min-width: 248px;
+
+  h3 { display: inline; font-size: 17px; font-weight: 900; }
+  p { font-size: 15px; line-height: 1.5; margin-top: 2px; }
+  /* 整張圖都可以點 */
+  a::after { content: ''; position: absolute; inset: 0; }
+}
+
+.early {
+  strong { display: block; font-weight: 900; }
+  span { display: none; }
+}
+
+.more {
+  position: absolute;
+  left: calc((var(--len-n) - 50) * var(--u));
+  top: calc(20 * var(--u) + var(--head));
+  width: 5em;
+  min-height: 44px;
+  text-align: left;
+  font-size: clamp(24px, 3vw, 48px);
+  font-weight: 900;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: .25em;
+
+  &[aria-expanded=true] { left: calc((646 - 56) * var(--u)); }
+  &:hover { text-decoration-color: rgb(var(--accent-rgb)); }
+}
+
+@media (min-width: 840px), (min-width: 600px) and (orientation: landscape) {
+  .salon {
+    /* 整區 = 一個螢幕高；太矮的螢幕不再縮，改成往下捲 */
+    --u: max(5.2px, calc((100svh - 88px) / 100));
+    --head: 0px;
+  }
+  .plane { width: calc(var(--len) * var(--u)); }
+
+  .head {
+    position: absolute;
+    top: calc(6 * var(--u));
+    width: calc(58 * var(--u) - var(--gutter));
+    max-width: none;
+    padding-top: 0;
+
+    p { margin-block: 16px 20px; max-width: 19em; }
+    h2 span { display: block; }
+  }
+
+  .word {
+    left: calc(70 * var(--u));
+    translate: calc(var(--rail, 0) * (var(--len) - 330) * var(--u)) 0;
+  }
+
+  .piece {
+    left: calc(var(--l) * var(--u));
+    top: calc(var(--t) * var(--u));
+    width: calc(var(--w) * var(--u));
+  }
+  .early span { display: block; }
+
+  .more {
+    left: calc((var(--len) - 50) * var(--u));
+    top: calc(40 * var(--u));
+
+    &[aria-expanded=true] { left: calc((748 - 50) * var(--u)); }
+  }
+}
+
+/* 捲進來時一張一張從右邊滑到定位，越後面的起點越遠。
+   進度過半（整區剛好填滿畫面）就全部到位；沒有場景系統時直接停在終點。 */
+:host-context(html.motion-ok) .piece {
+  translate: calc((1 - min(var(--p, 1) * 2.2, 1)) * (10 + var(--i, 9) * 7) * 1vw) 0;
+}

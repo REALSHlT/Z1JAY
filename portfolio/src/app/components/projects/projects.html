@@ -1,176 +1,49 @@
-<!-- 區塊層級的 through 進度：巨標橫滑（xslide）吃它 -->
-<section id="work" class="section-py" appScene>
-  <div class="edge rule-grid">
+<section id="work" class="salon" appScene>
+  <div appRail aria-label="3D 動畫作品，可左右拖曳">
+    <div class="plane" [style.--len]="length().wide" [style.--len-n]="length().narrow">
 
-  <div class="flex flex-wrap items-end gap-x-6 gap-y-1 mb-10 md:mb-14" appScrollReveal>
-    <span class="sec-index w-full">01 — 10</span>
-    <h2 class="display-bleed !mb-0 xslide" appSplitText>作品</h2>
-    <span class="brut-label text-on-surface-variant hidden md:block mb-2 ml-auto">Selected works 2021 — 2025</span>
-  </div>
+      <div class="word" aria-hidden="true">3D</div>
 
-  <!-- ══ 主打：《The Gentle Trigger》案例 ══ -->
-  <article class="mb-16 md:mb-24">
-
-    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2 mb-3" appScrollReveal>
-      <span class="sticker inline-flex bg-punch text-white -rotate-2 !text-[10px]">Featured</span>
-      <h3 class="font-display text-[30px] md:text-[46px] leading-[1.1]">{{ featured.title }}</h3>
-    </div>
-    <div class="flex flex-wrap gap-2 mb-5" appScrollReveal>
-      @for (tag of featured.subtitle.split(' · '); track tag) {
-        <span class="brut-tag">{{ tag }}</span>
-      }
-    </div>
-    <p class="text-[15px] leading-[1.8] text-on-surface-variant max-w-3xl mb-8" appScrollReveal>
-      <span class="brut-label text-punch">我的角色 —</span> {{ featured.role }}
-    </p>
-
-    <!-- 成品影格 — 釘住式水平畫廊：
-         桌機上這一段高 300vh，畫面釘住，垂直捲動被翻譯成軌道的水平位移
-         （styles.scss 的 .hs 系列；手機與減少動態模式退回普通網格）。
-         appScene pin 量容器進度，sceneTrack 量軌道要平移的總寬。 -->
-    <div class="hs" appScene sceneMode="pin" [sceneTrack]="true">
-      <div class="hs-view">
-        <div class="hs-hud" aria-hidden="true">
-          <span class="brut-label text-punch">往下捲 → 橫向看片</span>
-          <span class="hs-bar"><i></i></span>
-        </div>
-        <div class="hs-track">
-          @for (still of stills; track still.image; let i = $index) {
-            <figure class="hs-item bg-white border-[3px] border-ink shadow-brut-sm p-2.5"
-                    appScrollReveal revealClass="reveal-scale" [revealDelay]="i * 70">
-              <!-- reveal-clip 放內層：放在被觀察的 figure 上會裁成零寬度，
-                   讓 IntersectionObserver 永遠測不到交集而自我鎖死 -->
-              <div class="aspect-[21/9] overflow-hidden border-2 border-ink reveal-clip">
-                <app-img [name]="still.image" [alt]="still.caption"
-                         sizes="(min-width: 768px) 60vw, 92vw"
-                         imgClass="w-full h-full object-cover hs-img" />
-              </div>
-              <figcaption class="pt-3 px-1 pb-1">
-                <span class="brut-label text-punch block mb-1">{{ still.caption }}</span>
-                <span class="text-[12.5px] leading-[1.65] text-on-surface-variant">{{ still.note }}</span>
-              </figcaption>
-            </figure>
-          }
-          <!-- 軌道終點：行動呼籲卡 -->
-          <div class="hs-item hs-cta">
-            <span class="font-display text-[40px] md:text-[56px] leading-none select-none">完</span>
-            <a [href]="featured.link" target="_blank" rel="noopener" class="brut-btn">
-              看預告片
-              <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">north_east</span>
-            </a>
-          </div>
-        </div>
+      <div class="head">
+        <h2 class="sec-title">
+          @for (line of copy.title; track line) { <span>{{ line }}</span> }
+        </h2>
+        <p>{{ copy.intro }}</p>
+        <a class="cta" [href]="copy.cta.link" target="_blank" rel="noopener">{{ copy.cta.label }}</a>
       </div>
-    </div>
-  </article>
 
-  <div class="flex flex-wrap items-end gap-x-6 gap-y-1 mb-10" appScrollReveal>
-    <h3 class="font-display text-[24px] md:text-[36px] leading-none">其他專案</h3>
-    <span class="h-[3px] flex-1 bg-ink mb-2"></span>
-  </div>
+      @for (p of pieces; track p.image; let i = $index) {
+        <app-shot class="piece" [name]="p.image" [alt]="p.alt" [ratio]="p.ratio" [sizes]="p.sizes"
+                  [style.--l]="p.wide[0]" [style.--t]="p.wide[1]" [style.--w]="p.wide[2]"
+                  [style.--l-n]="p.narrow[0]" [style.--t-n]="p.narrow[1]" [style.--w-n]="p.narrow[2]"
+                  [style.--i]="i">
+          @if (p.project; as project) {
+            <figcaption class="project">
+              <h3>{{ project.title }}</h3>
+              <span>{{ project.kind }}</span>
+              <p>{{ project.role }}</p>
+              <a class="textlink" [href]="project.link" target="_blank" rel="noopener"
+                 [attr.aria-label]="project.linkLabel + '：' + project.title">{{ project.linkLabel }}</a>
+            </figcaption>
+          } @else {
+            <figcaption>{{ p.alt }}</figcaption>
+          }
+        </app-shot>
+      }
 
-  <div class="flex flex-col gap-14 md:gap-20">
-    @for (project of projects; track project.title; let i = $index) {
-      <a [href]="project.link" target="_blank" rel="noopener"
-         class="group relative block border-[3px] border-ink shadow-brut brut-hover cursor-pointer p-6 md:p-10 {{ tints[i % 4] }}"
-         [class.md:-rotate-[0.5deg]]="i % 2 === 0"
-         [class.md:rotate-[0.5deg]]="i % 2 === 1"
-         [class.md:ml-16]="i % 2 === 1"
-         [class.md:mr-16]="i % 2 === 0"
-         appScrollReveal
-         [revealClass]="i % 2 === 0 ? 'reveal-left' : 'reveal-right'">
+      <button #more type="button" class="more" [attr.aria-expanded]="showEarly()" (click)="toggleEarly()">
+        {{ showEarly() ? copy.early.close : copy.early.open }}
+      </button>
 
-        <!-- Panel halftone corner -->
-        <div class="absolute bottom-0 w-40 h-28 halftone pointer-events-none opacity-20"
-             [class.right-0]="i % 2 === 0" [class.left-0]="i % 2 === 1"></div>
-
-        <!-- Overlapping giant index (half outside the panel) -->
-        <span class="absolute -top-10 font-display text-[72px] md:text-[100px] leading-none text-stroke
-                     group-hover:text-punch group-hover:[-webkit-text-stroke:0px] transition-all select-none"
-              [class.-left-4]="i % 2 === 0" [class.-right-4]="i % 2 === 1">
-          {{ '0' + (i + 1) }}
-        </span>
-
-        <!-- Onomatopoeia burst -->
-        <span class="burst inline-flex absolute -top-8 w-24 h-24 z-10 !text-[13px] {{ i % 2 === 0 ? 'right-6 rotate-12' : 'left-6 -rotate-12' }} {{ i % 3 === 1 ? 'burst-volt' : i % 3 === 2 ? 'burst-acid' : '' }}">
-          {{ bursts[i % 4] }}
-        </span>
-
-        <div class="grid md:grid-cols-12 gap-6 md:gap-10 items-center">
-
-          <!-- Image frame -->
-          <div class="md:col-span-7 glitch-hover" [class.md:order-last]="i % 2 === 1">
-            <div class="bg-white border-[3px] border-ink shadow-brut-sm p-2.5 transition-transform duration-300
-                        group-hover:-translate-x-1 group-hover:-translate-y-1"
-                 [class.rotate-1]="i % 2 === 0"
-                 [class.-rotate-1]="i % 2 === 1">
-              <div class="aspect-[16/9] overflow-hidden border-2 border-ink relative">
-                <app-img [name]="project.image" [alt]="project.title"
-                         sizes="(min-width: 768px) 58vw, 92vw"
-                         imgClass="w-full h-full object-cover" />
-                <span class="absolute top-3 right-3 sticker inline-flex bg-acid !py-1.5 !px-3 opacity-0 group-hover:opacity-100 transition-opacity rotate-2">
-                  Watch
-                  <span class="material-symbols-outlined" style="font-size:14px;">north_east</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Info -->
-          <div class="md:col-span-5 relative">
-            <span class="md:hidden font-mono font-bold text-[12px] text-punch">0{{ i + 1 }} /</span>
-            <h3 class="font-display text-[28px] md:text-[36px] leading-[1.15] mt-1 mb-4
-                       underline decoration-transparent decoration-[3px] underline-offset-8
-                       group-hover:decoration-punch transition-colors">
-              {{ project.title }}
-            </h3>
-            <div class="flex flex-wrap gap-2">
-              @for (tag of project.subtitle.split(' · '); track tag) {
-                <span class="brut-tag">{{ tag }}</span>
-              }
-            </div>
-
-            <!-- 我在這個專案負責什麼 — 招募者最先找的一行 -->
-            <div class="mt-5 pt-4 border-t-2 border-ink/15">
-              <span class="brut-label text-punch block mb-1.5">我的角色</span>
-              <p class="text-[14px] leading-[1.7] text-on-surface-variant">{{ project.role }}</p>
-            </div>
-          </div>
-        </div>
-      </a>
-    }
-  </div>
-
-  <!-- ══ 早期作品牆 ══ -->
-  <div class="mt-20 md:mt-28">
-    <div class="flex flex-wrap items-end gap-x-6 gap-y-1 mb-4" appScrollReveal>
-      <h3 class="font-display text-[24px] md:text-[36px] leading-none">早期作品</h3>
-      <span class="h-[3px] flex-1 bg-ink mb-2"></span>
-      <span class="brut-label text-on-surface-variant mb-1 hidden sm:block">2021 — 2022</span>
-    </div>
-    @if (earlyNote) {
-      <p class="text-[14px] leading-[1.8] text-on-surface-variant max-w-2xl mb-8" appScrollReveal>{{ earlyNote }}</p>
-    }
-
-    <!-- 鬆脫牆：磁磚穿越視窗時擺正、離開又歪掉（每格自己的場景進度） -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
-      @for (w of earlyWorks; track w.image; let i = $index) {
-        <figure class="group relative bg-white border-[3px] border-ink shadow-brut-sm overflow-hidden loose"
-                [class.row-span-2]="w.tall"
-                appScene
-                appScrollReveal revealClass="reveal-scale" [revealDelay]="i * 55">
-          <app-img [name]="w.image" [alt]="w.title"
-                   sizes="(min-width: 768px) 22vw, 45vw"
-                   imgClass="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-[1.06]" />
-          <figcaption class="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0
-                             transition-transform duration-300 bg-ink/92 text-paper p-3">
-            <span class="brut-label text-acid block">{{ w.title }}</span>
-            <span class="text-[11.5px] leading-[1.55] block mt-1">{{ w.note }}</span>
-          </figcaption>
-        </figure>
+      @if (showEarly()) {
+        @for (w of early; track w.image) {
+          <app-shot class="piece early" [name]="w.image" [alt]="w.title" [sizes]="w.sizes"
+                    [style.--l]="w.wide[0]" [style.--t]="w.wide[1]" [style.--w]="w.wide[2]"
+                    [style.--l-n]="w.narrow[0]" [style.--t-n]="w.narrow[1]" [style.--w-n]="w.narrow[2]">
+            <figcaption><strong>{{ w.title }}</strong><span>{{ w.note }}</span></figcaption>
+          </app-shot>
+        }
       }
     </div>
-  </div>
-
   </div>
 </section>

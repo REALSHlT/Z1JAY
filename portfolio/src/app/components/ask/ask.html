@@ -1,0 +1,33 @@
+<button type="button" class="cta launch" [class.in]="shown()" [attr.aria-label]="copy.button" (click)="ai.open.set(true)">
+  {{ copy.short }}<span>{{ copy.rest }}</span>
+</button>
+
+<!-- 點面板以外的地方也能關 -->
+<dialog #dialog aria-labelledby="ask-title" data-lenis-prevent
+        (close)="ai.open.set(false)" (click)="ai.open.set(false)" (wheel)="wheel($event)">
+  <div class="panel" (click)="$event.stopPropagation()">
+    <header>
+      <h2 id="ask-title">{{ copy.title }}</h2>
+      <button type="button" class="textlink" (click)="ai.open.set(false)">關閉</button>
+    </header>
+
+    <div #log class="log" role="log" aria-label="問答內容" tabindex="0">
+      @for (t of ai.turns(); track $index) {
+        <h3>{{ t.question }}</h3>
+        <p>{{ t.answer || copy.thinking }}</p>
+      }
+      @if (!ai.busy()) {
+        @for (s of samples(); track s) {
+          <button type="button" class="sample" (click)="send(s)">{{ s }}</button>
+        }
+      }
+    </div>
+
+    <form (submit)="submit($event)">
+      @if (ai.error(); as e) { <p role="alert">{{ e }}</p> }
+      <input #input type="text" name="question" maxlength="300" autocomplete="off" enterkeyhint="send"
+             [attr.aria-label]="copy.placeholder" [placeholder]="copy.placeholder" />
+      <button type="submit" class="cta" [disabled]="ai.busy()">送出</button>
+    </form>
+  </div>
+</dialog>

@@ -1,0 +1,109 @@
+/* 右下角的按鈕。收走時整顆移出畫面，也不能被 Tab 到 */
+.launch {
+  position: fixed;
+  right: var(--gutter);
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 40;
+  translate: 0 200%;
+  visibility: hidden;
+  transition: translate .4s cubic-bezier(.2, .7, .2, 1), visibility .4s, background-color .2s, color .2s;
+
+  &.in { translate: 0 0; visibility: visible; }
+  /* 黑底區塊上，滑過變成黑色就看不見了，所以反過來變白 */
+  &:hover { background: rgb(var(--paper-rgb)); color: rgb(var(--ink-rgb)); box-shadow: inset 0 0 0 2px rgb(var(--ink-rgb)); }
+}
+@media (max-width: 839px) {
+  .launch { padding-inline: 20px; span { display: none; } }
+}
+
+/* 問答面板：靠右的一整條海綠色 */
+dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(520px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  background: rgb(var(--accent-rgb));
+  color: rgb(var(--ink-rgb));
+
+  &[open] { animation: slide .4s cubic-bezier(.2, .7, .2, 1); }
+  &::backdrop { background: rgb(var(--ink-rgb) / .6); }
+}
+@keyframes slide { from { translate: 100% 0; } }
+
+.panel { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+  padding: 16px 16px 16px 32px;
+
+  h2 { font-size: clamp(34px, 5vw, 44px); font-weight: 900; line-height: 1.2; padding-top: 20px; }
+  button { flex: none; padding-inline: 16px; }
+}
+
+.log {
+  position: relative;
+  padding: 8px 32px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink-rgb)) transparent;
+
+  h3 { padding-block: 16px 4px; font-size: 22px; font-weight: 900; line-height: 1.4; }
+  p { padding-bottom: 24px; font-size: 17px; font-weight: 500; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+}
+
+.sample {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding-block: 12px;
+  border-top: 2px solid rgb(var(--ink-rgb));
+  text-align: left;
+  font-size: 17px;
+  font-weight: 900;
+  transition: background-color .2s, color .2s, padding-left .3s cubic-bezier(.2, .7, .2, 1);
+
+  &:hover { padding-left: 16px; background: rgb(var(--ink-rgb)); color: rgb(var(--paper-rgb)); }
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 32px calc(24px + env(safe-area-inset-bottom));
+
+  p { flex: 100%; font-weight: 900; line-height: 1.6; }
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 16px;
+    background: rgb(var(--paper-rgb));
+    /* 小於 16px 時 iOS 會自動放大整個頁面 */
+    font-size: 17px;
+    font-weight: 500;
+    &::placeholder { color: rgb(var(--ink-rgb) / .62); }
+  }
+  button { background: rgb(var(--ink-rgb)); color: rgb(var(--paper-rgb)); }
+  button:hover { background: rgb(var(--paper-rgb)); color: rgb(var(--ink-rgb)); }
+  button:disabled { opacity: .5; }
+}
+
+@media (max-width: 599px) {
+  header { padding-inline: 16px 0; }
+  .log, form { padding-inline: 16px; }
+}
+@media (max-height: 500px) {
+  header h2 { padding-top: 4px; font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] { animation: none; }
+  .launch, .sample { transition: none; }
+}

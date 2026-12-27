@@ -10,20 +10,11 @@ export interface ModalState {
 export class CertModalService {
   readonly state = signal<ModalState>({ open: false, src: '', alt: '' });
 
-  /** 開啟前的聚焦元素 — 關閉時要把焦點還回去，鍵盤使用者才不會迷失位置 */
-  private trigger: HTMLElement | null = null;
-
-  open(src: string, alt: string, trigger?: HTMLElement | null): void {
-    this.trigger = trigger ?? (document.activeElement as HTMLElement | null);
+  open(src: string, alt: string): void {
     this.state.set({ open: true, src, alt });
-    document.body.style.overflow = 'hidden';
   }
 
   close(): void {
-    if (!this.state().open) return;
-    this.state.update((s) => ({ ...s, open: false }));
-    document.body.style.overflow = '';
-    this.trigger?.focus?.();
-    this.trigger = null;
+    this.state.update((s) => (s.open ? { ...s, open: false } : s));
   }
 }

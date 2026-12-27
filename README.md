@@ -9,7 +9,7 @@
 | 路徑 | 說明 |
 |---|---|
 | 倉庫根目錄 | GitHub Pages 部署產物（由 `npm run deploy` 產生，**不要手動編輯**） |
-| `portfolio/` | Angular 21 原始碼（Tailwind CSS + DaisyUI） |
+| `portfolio/` | Angular 21 原始碼 |
 | `portfolio/public/assets/` | 圖片與 logo 原始素材 |
 | `portfolio/tools/` | 圖片最佳化與發布腳本 |
 | `worker/` | Cloudflare Worker（AI 中繼層）— 安全模型見 [worker/README.md](worker/README.md) |
@@ -45,14 +45,6 @@ npm --prefix portfolio run images
 > 為什麼要這樣做：原始素材是 2560px、4MB 的 PNG，站上最寬只顯示到約 880px。
 > 直接送原圖會浪費 99% 的位元組。
 
-## 圖示
-
-Material Symbols 走 **子集化**載入 —— 完整可變字體是 3.96MB，
-只取站上實際用到的 50 個圖示後是 58KB。
-
-新增圖示時**必須**同步把名稱加進 `src/index.html` 的 `icon_names=` 清單，
-否則新圖示會顯示成空白方框。
-
 ## 建置與部署
 
 ```bash
@@ -78,5 +70,5 @@ git push
 
 ## AI 服務
 
-聊天與生圖走 `worker/` 裡的 Cloudflare Worker。
+AI 助手走 `worker/` 裡的 Cloudflare Worker，目前沒有放上網站。
 它是公開端點且掛在站主的 Workers AI 額度上，**修改前請先讀 [worker/README.md](worker/README.md) 的威脅模型**。

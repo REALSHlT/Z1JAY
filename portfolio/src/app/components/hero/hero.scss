@@ -1,0 +1,100 @@
+/* 首屏大字舞台：捲 330svh，畫面釘住，同一組字換四種構圖。
+   字母、玻璃片、文案的位置由 hero.ts 每幀寫入；這裡只管靜態外觀。 */
+
+/* 左右分欄的寬版。手機橫放很矮，也得用寬版；與 letters.ts 的 isWide 一致 */
+$wide: '(min-width: 840px), (min-width: 600px) and (orientation: landscape)';
+
+.stage { position: relative; height: 430svh; }
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: rgb(var(--paper-rgb));
+}
+
+.board { position: absolute; inset: 0; }
+
+canvas, svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+canvas { visibility: hidden; }
+.live canvas { visibility: visible; }
+.live svg { display: none; }
+
+path { fill: rgb(var(--ink-rgb)); fill-rule: evenodd; }
+path.accent { fill: rgb(var(--accent-rgb)); }
+
+/* ── 文案 ── */
+.say {
+  position: absolute;
+  inset-inline: var(--gutter);
+  bottom: 44px;
+  opacity: 0;
+
+  span { display: block; }
+  h2 { font-size: clamp(34px, 4.4vw, 76px); }
+  p { max-width: 26em; padding-top: 16px; }
+}
+h1, h2 { font-weight: 900; line-height: 1.18; letter-spacing: -.01em; }
+p { font-size: 17px; font-weight: 500; line-height: 1.75; text-wrap: pretty; }
+
+.s0 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  opacity: 1;
+
+  /* 8vw：最窄的手機上第二行也不會多折出一行 */
+  h1 { font-size: min(8vw, max(28px, 3.6vw), 60px); }
+}
+
+/* ── 玻璃片 ── */
+.pane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: clamp(10px, 1.5vw, 24px) clamp(12px, 1.7vw, 28px);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+
+  &:active { cursor: grabbing; }
+  strong { font-weight: 900; font-size: clamp(20px, 2.5vw, 40px); line-height: 1.2; }
+  span { display: none; font-size: clamp(14px, 1.1vw, 17px); font-weight: 500; line-height: 1.5; }
+}
+
+@media #{$wide} {
+  .pane { justify-content: flex-end; }
+  .pane span { display: block; }
+
+  .s0 { bottom: 40px; }
+  .s1 { left: 57%; top: 15svh; bottom: auto; }
+  .s2 { right: 61%; bottom: 12svh; }
+  .s3 { right: 64%; top: 15svh; bottom: auto; }
+}
+
+/* 手機橫放：高度只有三百多，文案縮小才不會壓到大字 */
+@media (max-height: 500px) {
+  .say h2 { font-size: 26px; }
+  .say p { font-size: 15px; line-height: 1.6; padding-top: 8px; }
+  .pane { justify-content: center; }
+  .pane span { display: none; }
+}
+
+/* ── 減少動態：不釘住、不換構圖，第一個畫面之後文案直接往下排 ── */
+.still {
+  height: auto;
+
+  .pin { position: relative; height: auto; }
+  .board { position: relative; height: 100svh; overflow: hidden; }
+  .s1, .s2, .s3 { position: static; opacity: 1; padding: 48px var(--gutter); }
+  .s3 { padding-bottom: 120px; }
+}

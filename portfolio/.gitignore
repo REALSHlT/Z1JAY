@@ -1,5 +1,8 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
+# 設計過程的草稿：有別人網站的截圖和未公開專案的圖，不能進公開的 repo
+/design/
+
 # Compiled output
 /dist
 /tmp

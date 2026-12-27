@@ -31,6 +31,15 @@ export const IMAGES: Record<string, ImageEntry> = {
   'noddy': { w: 1280, h: 720, widths: [400, 800, 1200, 1280], fb: 1280 },
   'myPic': { w: 1060, h: 1545, widths: [400, 800, 1060], fb: 1060 },
 
+  // Blender 工具與 AI 產品的畫面
+  'paintopo-draw': { w: 1000, h: 625, widths: [400, 800, 1000], fb: 1000 },
+  'paintopo-fill': { w: 1000, h: 625, widths: [400, 800, 1000], fb: 1000 },
+  'paintopo-front': { w: 1000, h: 625, widths: [400, 800, 1000], fb: 1000 },
+  'paintopo-half': { w: 1300, h: 812, widths: [400, 800, 1200, 1300], fb: 1300 },
+  'paintopo-points': { w: 1300, h: 812, widths: [400, 800, 1200, 1300], fb: 1300 },
+  'snapbrify-sphere': { w: 1066, h: 712, widths: [400, 800, 1066], fb: 1066 },
+  'snapbrify-cube': { w: 1066, h: 712, widths: [400, 800, 1066], fb: 1066 },
+
   // 證照
   'autodesk-3dsmax-cert': { w: 1262, h: 892, widths: [400, 800, 1200, 1262], fb: 1262 },
   'autodesk-maya-cert': { w: 986, h: 758, widths: [400, 800, 986], fb: 986 },
@@ -55,6 +64,14 @@ export function srcsetFor(name: string, format: 'avif' | 'webp'): string {
   const entry = IMAGES[name];
   if (!entry) return '';
   return entry.widths.map((w) => `${BASE}/${name}-${w}.${format} ${w}w`).join(', ');
+}
+
+/** 給沒有 srcset 可用的地方（WebGL 貼圖）：夠寬的變體裡最小的那張，都不夠寬就給最大的 */
+export function webpFor(name: string, minWidth: number): string {
+  const entry = IMAGES[name];
+  if (!entry) return '';
+  const w = entry.widths.find((v) => v >= minWidth) ?? entry.widths[entry.widths.length - 1];
+  return `${BASE}/${name}-${w}.webp`;
 }
 
 export function fallbackFor(name: string): string {
