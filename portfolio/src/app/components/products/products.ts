@@ -13,6 +13,8 @@ const GROW_WIDE = 3.4;
 const GROW_NARROW = 8;
 /** 大字的字級上限：滿版寬 ÷ 這個值，越小字越大、越擠 */
 const WORD_EM = 5.7;
+/** 有顏色的貼圖，平常顯示灰階版；其餘四張本來就是灰階，用同一張 */
+const COLORED = new Set(['base', 'normal']);
 /** 沒撐開的字母，伸縮量比最寬的那個少多少（0–1） */
 const WORD_SPREAD = .85;
 /**
@@ -90,8 +92,9 @@ export class Products implements AfterViewInit, OnDestroy, SceneHook {
   private slope: number[] = [];
 
   /** 貼圖的網址（tools/bake-maps.mjs 產生）。寫相對路徑，部署在子目錄時才找得到 */
-  image(id: string, kind: 'duo' | 'raw'): string {
+  image(id: string, kind: 'gray' | 'raw'): string {
     if (!this.seen()) return 'none';
+    if (!COLORED.has(id)) kind = 'raw';
     const url = (ext: string) => `url("assets/images/maps/${id}-${kind}.${ext}") type("image/${ext}")`;
     return `image-set(${url('avif')}, ${url('webp')})`;
   }

@@ -1,19 +1,6 @@
 <!-- 鍵盤使用者可直接跳過導覽列到主要內容 -->
 <a href="#hero" class="skip-link">跳到主要內容</a>
 
-<!-- 縮圖上色用的濾鏡：先轉灰階，再把暗到亮對應到 #141414 → #1f4a4c → #a3bab8 → #f1f1ee。
-     不能用 display:none 藏，有些瀏覽器會連濾鏡一起停掉。 -->
-<svg width="0" height="0" aria-hidden="true" style="position:absolute">
-  <filter id="duo" color-interpolation-filters="sRGB">
-    <feColorMatrix type="saturate" values="0" />
-    <feComponentTransfer>
-      <feFuncR type="table" tableValues=".078 .122 .639 .945" />
-      <feFuncG type="table" tableValues=".078 .290 .729 .945" />
-      <feFuncB type="table" tableValues=".078 .298 .722 .933" />
-    </feComponentTransfer>
-  </filter>
-</svg>
-
 <app-nav></app-nav>
 <main id="main">
   <app-hero></app-hero>

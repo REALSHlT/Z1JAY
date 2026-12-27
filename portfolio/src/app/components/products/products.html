@@ -7,7 +7,7 @@
         @for (m of maps; track m.id; let i = $index) {
           <div #layer class="cut" [style.--i]="i">
             <div class="map" [class.on]="picked() === i || (touch && current() === i)"
-                 [style.--duo]="image(m.id, 'duo')" [style.--raw]="image(m.id, 'raw')"></div>
+                 [style.--gray]="image(m.id, 'gray')" [style.--raw]="image(m.id, 'raw')"></div>
           </div>
         }
         <ul>

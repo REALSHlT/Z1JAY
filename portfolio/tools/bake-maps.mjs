@@ -5,8 +5,8 @@
  *
  * 來源是 Blender 外掛的快取格式：*_basecolor.png、*_normal.png、*_orm.png、*_height.png。
  * ORM 一張拆成三張（R = AO、G = 粗糙度、B = 金屬度）。
- * 每張各出兩個版本：raw 原色、duo 雙色（算法和 app.html 的 #duo 濾鏡相同，
- * 先烘好是因為長條每一幀都在改形狀，即時跑濾鏡會掉幀）。
+ * 每張都出 raw 原色；有顏色的 base 和 normal 另外出 gray 灰階，其餘四張本來就是灰階。
+ * 灰階先烘好，是因為長條每一幀都在改形狀，即時跑濾鏡會掉幀。
  *
  * 貼圖要左右重複鋪滿整個畫面，但 Normal 和 Height 的左右邊不一定接得起來，
  * 所以先把右邊 OVERLAP px 疊到左邊，沿著差異最小的路徑接起來；六張共用同一條路徑。
@@ -42,14 +42,13 @@ const channel = ({ data, info }, c) => {
   return { data: out, info };
 };
 
-/** 暗到亮：#141414 → #1f4a4c → #a3bab8 → #f1f1ee */
-const STOPS = [[20, 20, 20], [31, 74, 76], [163, 186, 184], [241, 241, 238]];
-const duotone = ({ data, info }) => {
+/** 有顏色的圖，與 products.ts 的 COLORED 一致 */
+const COLORED = new Set(['base', 'normal']);
+/** 亮度的算法和 CSS 的 grayscale() 相同 */
+const gray = ({ data, info }) => {
   const out = Buffer.alloc(data.length);
   for (let i = 0; i < data.length; i += 3) {
-    const t = ((data[i] * .213 + data[i + 1] * .715 + data[i + 2] * .072) / 255) * 3;
-    const k = Math.min(2, Math.floor(t));
-    for (let c = 0; c < 3; c++) out[i + c] = Math.round(STOPS[k][c] + (STOPS[k + 1][c] - STOPS[k][c]) * (t - k));
+    out[i] = out[i + 1] = out[i + 2] = Math.round(data[i] * .2126 + data[i + 1] * .7152 + data[i + 2] * .0722);
   }
   return { data: out, info };
 };
@@ -108,7 +107,8 @@ const maps = {
 
 await Promise.all(Object.entries(maps).flatMap(([name, source]) => {
   const map = wrap(source);
-  return   Object.entries({ raw: map, duo: duotone(map) }).flatMap(([kind, { data, info }]) => {
+  const kinds = COLORED.has(name) ? { raw: map, gray: gray(map) } : { raw: map };
+  return Object.entries(kinds).flatMap(([kind, { data, info }]) => {
     const img = () => sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } });
     return [
       img().avif({ quality: 50, effort: 6 }).toFile(path.join(OUT, `${name}-${kind}.avif`)),

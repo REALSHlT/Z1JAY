@@ -31,7 +31,7 @@ p { font-size: 17px; font-weight: 500; line-height: 1.75; text-wrap: pretty; }
   inset: 0;
   /* 圖是 562 × 682，只有左右接得起來，高度要一直蓋得住整個長條 */
   --tile: auto clamp(460px, 80svh, 860px);
-  background: var(--duo) 0 0 / var(--tile);
+  background: var(--gray) 0 0 / var(--tile);
 
   &::after {
     content: "";

@@ -3,10 +3,10 @@ import { IMAGES } from '../../data/images';
 import { Img } from './img';
 
 /**
- * 作品縮圖：平常是灰階上色的雙色版，滑鼠停上去，原色從游標的位置擴散開來。
+ * 作品縮圖：平常是灰階，滑鼠停上去，原色從游標的位置擴散開來。
  * 觸控裝置沒有「停上去」，改成捲到畫面中間那一帶時自動還原。
  *
- * 上色用 app.html 裡的 SVG 濾鏡 #duo，樣式在 styles.scss 的 .shot。
+ * 樣式在 styles.scss 的 .shot。
  * 說明文字放在標籤中間：<app-shot name="…" alt="…"><figcaption>…</figcaption></app-shot>
  */
 @Component({
@@ -17,7 +17,7 @@ import { Img } from './img';
   template: `
     <figure>
       <div #frame class="shot-frame" [style.aspect-ratio]="aspect()">
-        <app-img [name]="name()" [alt]="alt()" [sizes]="sizes()" imgClass="shot-duo" />
+        <app-img [name]="name()" [alt]="alt()" [sizes]="sizes()" imgClass="shot-gray" />
         <app-img [name]="name()" alt="" [sizes]="sizes()" imgClass="shot-raw" />
       </div>
       <ng-content />

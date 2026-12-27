@@ -117,14 +117,14 @@ html { scrollbar-color: rgb(var(--ink-rgb) / .5) transparent; }
   .frost { background: rgb(var(--paper-rgb) / .94); }
 }
 
-/* 作品縮圖（components/shared/shot.ts）：灰階上雙色，滑過從游標處擴散回原色 */
+/* 作品縮圖（components/shared/shot.ts）：平常是灰階，滑過從游標處擴散回原色 */
 .shot {
   position: relative;
   display: block;
 
   .shot-frame { position: relative; overflow: hidden; background: rgb(var(--ink-rgb)); }
-  .shot-duo, .shot-raw { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .shot-duo { filter: url(#duo); }
+  .shot-gray, .shot-raw { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .shot-gray { filter: grayscale(1); }
   .shot-raw {
     position: absolute;
     inset: 0;

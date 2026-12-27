@@ -69,7 +69,7 @@ npm --prefix worker run deploy        # 部署 Cloudflare Worker
   每張圖的位置在 `projects.ts` 的 `WALL`／`EARLY`，**順序要和內容一致**，增減時兩邊一起改。
 - 位置單位是 `--u`＝牆高的 1%，整面牆跟著螢幕高度縮放；寬版與手機各一套位置。
 - 可重用的兩塊，工具區也用它們：
-  - `app-shot`（`components/shared/shot.ts`）— 雙色縮圖，滑過還原原色；觸控是捲到中間還原。濾鏡 `#duo` 在 `app.html`。
+  - `app-shot`（`components/shared/shot.ts`）— 灰階縮圖，滑過還原原色；觸控是捲到中間還原。
   - `appRail`（`directives/rail.directive.ts`）— 可拖曳的長軌道，慣性、方向鍵、拖完擋 click；捲到哪裡寫成 `railDrift` 選到那個元素的 `--rail`。
     給 `railStops`（選擇器）就多了對齊點：每一項離中央幾格寫成 `--q`，`nearest()` 是目前中央那一項。
 

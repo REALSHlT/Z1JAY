@@ -9,7 +9,7 @@ import { IMAGES, srcsetFor, fallbackFor } from '../../data/images';
  * 尺寸與裁切由 imgClass 指到的樣式決定。
  *
  * 用法：<app-img name="Order" alt="《Order》" sizes="(min-width:768px) 60vw, 100vw"
- *                imgClass="shot-duo" />
+ *                imgClass="shot-gray" />
  */
 @Component({
   selector: 'app-img',
