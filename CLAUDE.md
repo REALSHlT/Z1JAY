@@ -14,7 +14,8 @@ npm --prefix portfolio run deploy     # 部署用：以 /Z1JAY/ 建置並複製�
 npm --prefix worker run deploy        # 部署 Cloudflare Worker
 ```
 
-⚠️ 部署只能用 `run deploy`。拿 `run build` 的產物去跑 `publish.mjs`，網址前綴會錯，整站白屏。
+⚠️ 部署只能用 `run deploy`。拿 `run build` 的產物去跑 `publish.mjs`，網址前綴會錯，整站白屏：
+一般 build 的前綴是 `/`，線上會到網域根目錄找 JS，全部 404（2026-08 發生過）。
 推送前確認根目錄 `index.html` 裡是 `<base href="/Z1JAY/">`。
 
 ⚠️ `publish.mjs` 會**清空根目錄中不在 KEEP 白名單的所有檔案**再複製產物。
