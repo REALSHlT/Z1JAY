@@ -5,14 +5,14 @@
     @for (y of copy.years; track y.year; let i = $index) {
       <li #row [class.open]="current() === i"
           (focusin)="pick(i, true)" (focusout)="pick(-1)">
-        <h3 [attr.aria-label]="y.year"><span #num aria-hidden="true">{{ y.year.slice(0, 3) }}<b>{{ y.year.slice(3) }}</b></span></h3>
+        <h3 [attr.aria-label]="y.year"><span #num aria-hidden="true">{{ y.year.slice(0, 3) }}<b #digit>{{ y.year.slice(3) }}</b></span></h3>
         <div class="text">
           <div #inner>
             <div #head class="head">
               <h4>{{ y.main.title }}</h4>
               <p>{{ y.main.where }}</p>
             </div>
-            <div class="more">
+            <div #more class="more">
               <p>{{ y.main.text }}
                 @if (y.main.proof; as proof) {
                   <button class="textlink" aria-haspopup="dialog" (click)="show(proof)">{{ proof.label }}</button>

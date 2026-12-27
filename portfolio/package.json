@@ -3,10 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "node tools/font-text.mjs",
     "start": "ng serve",
+    "prebuild": "node tools/font-text.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "predeploy": "node tools/font-text.mjs",
     "deploy": "ng build --base-href /Z1JAY/ && node tools/publish.mjs",
     "images": "node tools/optimize-images.mjs"
   },
@@ -19,14 +22,12 @@
     "@angular/platform-browser": "^21.2.0",
     "lenis": "^1.3.26",
     "rxjs": "~7.8.0",
-    "three": "^0.180.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^21.2.13",
     "@angular/cli": "^21.2.13",
     "@angular/compiler-cli": "^21.2.0",
-    "@types/three": "^0.180.0",
     "prettier": "^3.8.1",
     "sharp": "^0.34.5",
     "typescript": "~5.9.2"

@@ -15,6 +15,11 @@ const GROW_NARROW = 8;
 const WORD_EM = 5.7;
 /** 沒撐開的字母，伸縮量比最寬的那個少多少（0–1） */
 const WORD_SPREAD = .85;
+/**
+ * 字寬一次跳幾 %。每個不同的字寬，瀏覽器都要重造一份字體，任意小數會讓每一幀都很慢；
+ * 取整之後只有幾十種、造過就能重複用，差的那一點點用縮放補。
+ */
+const STRETCH_STEP = 4;
 /** 每一幀往目標靠近的速度（毫秒） */
 const EASE_MS = 110;
 /** 指著某一條時，捲動多少進度就放開它 */
@@ -28,6 +33,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
  *
  * Snapbrify：一整片草地釘在畫面上，往下捲就從右邊斜切成六條，每條是同一塊草地的另一張貼圖。
  * 六層疊在同一個位置，只改 clip-path 的左緣，所以切線兩側的草一定對得上。
+ * 裁切和標籤的位置直接寫在元素上，不透過 CSS 變數 — 透過變數的話，裡面每個子元素每一幀都要重算。
  * 下面的大字和長條用同一個焦點伸縮；字母的寬度由 fitWord 算，總寬永遠剛好滿版。
  *
  * CSS 的預設值是「已經切成六等份」，JS 沒跑時停在那裡。減少動態模式不釘住，
@@ -228,7 +234,6 @@ export class Products implements AfterViewInit, OnDestroy, SceneHook {
     const parts = this.open.map((v) => 1 + v * grow);
     const total = parts.reduce((a, b) => a + b);
     let sum = 0;
-    this.stage().nativeElement.style.setProperty('--slant', `${slant.toFixed(1)}px`);
     for (let i = 0; i < n; i++) {
       const rest = (sum / total) * W + even * (.5 - i / n);
       // 切線一條接一條從右邊進來
@@ -236,10 +241,12 @@ export class Products implements AfterViewInit, OnDestroy, SceneHook {
       const edge = i === 0 ? 0 : lerp(W + slant, rest, 1 - (1 - t) ** 3);
       this.edges[i] = edge;
       const wide = (parts[i] / total) * W - even / n;
-      this.layers()[i].nativeElement.style.setProperty('--edge', `${edge.toFixed(1)}px`);
+      const upper = (edge + slant / 2).toFixed(1);
+      const lower = (edge - slant / 2).toFixed(1);
+      if (i) this.layers()[i].nativeElement.style.clipPath = `polygon(${upper}px 0, 100% 0, 100% 100%, ${lower}px 100%)`;
       const tag = this.tags()[i].nativeElement.style;
-      tag.setProperty('--edge', `${edge.toFixed(1)}px`);
-      tag.setProperty('--wide', `${wide.toFixed(1)}px`);
+      tag.left = `max(0px, ${lower}px)`;
+      tag.maxWidth = `${wide.toFixed(1)}px`;
       sum += parts[i];
     }
 
@@ -271,8 +278,17 @@ export class Products implements AfterViewInit, OnDestroy, SceneHook {
       if (w < target) lo = mid; else hi = mid;
     }
     this.word().nativeElement.style.fontSize = `${size.toFixed(1)}px`;
+    let want = 0;
+    let laid = 0;
     fill(lo).forEach((s, l) => {
-      this.glyphs()[l].nativeElement.style.fontStretch = `${(50 + s * 100).toFixed(1)}%`;
+      const stretch = Math.round((s * 100) / STRETCH_STEP) * STRETCH_STEP;
+      const exact = this.narrow[l] + this.slope[l] * s;
+      const real = this.narrow[l] + (this.slope[l] * stretch) / 100;
+      const { style } = this.glyphs()[l].nativeElement;
+      style.fontStretch = `${50 + stretch}%`;
+      style.transform = `translateX(${((want - laid) * size).toFixed(2)}px) scaleX(${(exact / real).toFixed(4)})`;
+      want += exact;
+      laid += real;
     });
   }
 }

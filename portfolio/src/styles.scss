@@ -48,6 +48,12 @@ img { max-width: 100%; height: auto; }
 }
 @media (min-width: 840px) { :root { --gutter: 48px; } }
 
+/* 每一幀都會改的變數。登記成不往下繼承，改了才只重算用到它的那個元素，
+   不然整區每個子孫的樣式都要重算一次 — 所以這些變數一定要寫在用到它的元素身上。 */
+@property --p    { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --q    { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --rail { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 /* ── Base ───────────────────────────────────── */
 html { scroll-behavior: smooth; }
 

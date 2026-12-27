@@ -15,18 +15,23 @@ p { font-size: 17px; font-weight: 500; line-height: 1.75; text-wrap: pretty; }
 }
 .stage { position: relative; overflow: clip; touch-action: pan-y; }
 
-/* 六層都鋪滿、對齊同一格，只裁左緣；後面的蓋住前面的，切線兩側的草就接得起來 */
-.layer {
-  --slant: 12svh;
+/* 六層都鋪滿、對齊同一格，只裁左緣；後面的蓋住前面的，切線兩側的草就接得起來。
+   外層只管裁切（products.ts 每一幀改寫 clip-path），貼圖放在裡面那層，才不用跟著重算 */
+.stage { --slant: 12svh; }
+.cut {
   --edge: calc(var(--i) / 6 * 100%);
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(calc(var(--edge) + var(--slant) / 2) 0, 100% 0, 100% 100%, calc(var(--edge) - var(--slant) / 2) 100%);
+
+  &:first-child { clip-path: none; }
+}
+.map {
   position: absolute;
   inset: 0;
   /* 圖是 562 × 682，只有左右接得起來，高度要一直蓋得住整個長條 */
   --tile: auto clamp(460px, 80svh, 860px);
   background: var(--duo) 0 0 / var(--tile);
-  clip-path: polygon(calc(var(--edge) + var(--slant) / 2) 0, 100% 0, 100% 100%, calc(var(--edge) - var(--slant) / 2) 100%);
-
-  &:first-child { clip-path: none; }
 
   &::after {
     content: "";
@@ -40,12 +45,10 @@ p { font-size: 17px; font-weight: 500; line-height: 1.75; text-wrap: pretty; }
 }
 
 li {
-  --edge: calc(var(--i) / 6 * 100%);
-  --wide: calc(100% / 6);
   position: absolute;
-  left: max(0px, var(--edge) - var(--slant, 12svh) / 2);
+  left: max(0px, var(--i) / 6 * 100% - var(--slant) / 2);
   bottom: 0;
-  max-width: var(--wide);
+  max-width: calc(100% / 6);
   z-index: 1;
 }
 button { text-align: left; }
@@ -72,6 +75,8 @@ li button {
   white-space: nowrap;
   overflow: clip;
   contain: layout paint;
+
+  span { transform-origin: 0 0; }
 }
 
 .copy {

@@ -14,6 +14,11 @@ const HEAD_START = .6;
 const HANDOVER = .5;
 /** 頂欄的高度再留一點空隙，展開的年份不會跑到它下面 */
 const NAV = 76;
+/**
+ * 年份的字級一次跳幾 %。每個不同的字級與字寬，瀏覽器都要重造一份字體，任意小數會讓每一幀都很慢；
+ * 分成固定幾級之後造過就能重複用，差的那一點點高度用縮放補。
+ */
+const SIZE_STEP = .06;
 /** 每一幀往目標靠近的速度（毫秒） */
 const EASE_MS = 110;
 /** 指著某一年時，捲動多少像素就放開它 */
@@ -54,6 +59,8 @@ export class Experience implements AfterViewInit, OnDestroy, SceneHook {
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
   private readonly nums = viewChildren<ElementRef<HTMLElement>>('num');
+  private readonly digits = viewChildren<ElementRef<HTMLElement>>('digit');
+  private readonly mores = viewChildren<ElementRef<HTMLElement>>('more');
   private readonly inners = viewChildren<ElementRef<HTMLElement>>('inner');
   private readonly heads = viewChildren<ElementRef<HTMLElement>>('head');
 
@@ -207,23 +214,29 @@ export class Experience implements AfterViewInit, OnDestroy, SceneHook {
     if (state === this.drawn) return;
     this.drawn = state;
 
+    const range = Math.log(high / low);
+    const levels = Math.ceil(range / SIZE_STEP);
     let used = 0;
     for (let i = 0; i < n; i++) {
       const o = this.open[i];
       const { left, wide } = this.ink[i];
-      const font = lerp(low, high, o) / CAP;
+      const tall = lerp(low, high, o);
+      const level = Math.round((Math.log(tall / low) / range) * levels);
+      const font = (low * Math.exp((range * level) / levels)) / CAP;
       // 字級決定高度，再反推要多寬的字才會剛好滿欄
       const span = wide[1] - wide[0];
       const s = span > .1 ? clamp((width / font - wide[0]) / span) : 0;
       const num = this.nums()[i].nativeElement.style;
       num.fontSize = `${font.toFixed(2)}px`;
       num.fontStretch = `${(50 + s * 100).toFixed(2)}%`;
+      num.height = `${tall.toFixed(2)}px`;
+      num.transform = `scaleY(${(tall / (font * CAP)).toFixed(4)})`;
       num.marginLeft = `${(-lerp(left[0], left[1], s)).toFixed(4)}em`;
-      const row = this.rows()[i].nativeElement.style;
       const height = lerp(closed[i], open[i], o);
       used += height;
-      row.height = `${height.toFixed(2)}px`;
-      row.setProperty('--o', o.toFixed(3));
+      this.rows()[i].nativeElement.style.height = `${height.toFixed(2)}px`;
+      this.mores()[i].nativeElement.style.opacity = o.toFixed(3);
+      this.digits()[i].nativeElement.style.setProperty('--o', o.toFixed(3));
     }
     // 用不到的高度不要空在證照上面
     this.section().nativeElement.style.setProperty('--slack', `${(used - total).toFixed(1)}px`);

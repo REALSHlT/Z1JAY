@@ -14,12 +14,14 @@ const FAR = 2.4;
  * 可以左右拖的長軌道：滑鼠抓著拖、放手有慣性；觸控走瀏覽器原生捲動；
  * 鍵盤聚焦在軌道上時用左右鍵。
  *
- * 同時把捲到哪裡寫成 CSS 變數 --rail（0 最左、1 最右），給背景大字做視差用。
+ * 給了 railDrift（選擇器）之後，捲到哪裡會寫成那個元素的 --rail（0 最左、1 最右），給背景大字做視差用。
  *
  * 給了 railStops（選擇器）之後，軌道上的每一項都是對齊點：
  * - 方向鍵一次走一項，toStop() 可以直接跳到某一項
- * - 每一項離中央幾格寫成它自己的 --q（左負右正，正中央是 0），造型交給 CSS
+ * - 每一項離中央幾格寫成 --q（左負右正，正中央是 0），寫在它的第一個子元素上，造型交給 CSS
  * - nearest 是目前最靠近中央的是第幾項；一開始停在 railStart
+ *
+ * 這兩個變數不往下繼承（見 styles.scss），所以要直接寫在用到它的元素上。
  */
 @Directive({
   selector: '[appRail]',
@@ -32,6 +34,7 @@ export class RailDirective implements OnInit, OnDestroy {
   private readonly zone = inject(NgZone);
   private readonly motion = inject(MotionService);
 
+  readonly railDrift = input('');
   readonly railStops = input('');
   readonly railStart = input(0);
   readonly nearest = signal(0);
@@ -39,7 +42,8 @@ export class RailDirective implements OnInit, OnDestroy {
   private readonly cleanup = new AbortController();
   private observer?: ResizeObserver;
   private stopGlide?: () => void;
-  /** 對齊點，以及它們中央的位置（px，從軌道內容的最左邊起算） */
+  private drift?: HTMLElement | null;
+  /** 每一項裡面會動的元素，以及這一項中央的位置（px，從軌道內容的最左邊起算） */
   private stops: { el: HTMLElement; at: number }[] = [];
 
   private held = false;
@@ -93,9 +97,10 @@ export class RailDirective implements OnInit, OnDestroy {
 
   /** 開場與視窗縮放時重量對齊點，並讓原本在中央的那一項留在中央 */
   private measure = (): void => {
+    if (this.railDrift()) this.drift = this.el.querySelector<HTMLElement>(this.railDrift());
     if (this.railStops()) {
       this.stops = [...this.el.querySelectorAll<HTMLElement>(this.railStops())].map((el) => ({
-        el,
+        el: (el.firstElementChild ?? el) as HTMLElement,
         at: el.offsetLeft + el.offsetWidth / 2,
       }));
       const stop = this.stops[this.nearest()];
@@ -107,7 +112,7 @@ export class RailDirective implements OnInit, OnDestroy {
   private report = (): void => {
     const { scrollLeft, scrollWidth, clientWidth } = this.el;
     const range = scrollWidth - clientWidth;
-    this.el.style.setProperty('--rail', range > 0 ? (scrollLeft / range).toFixed(4) : '0');
+    this.drift?.style.setProperty('--rail', range > 0 ? (scrollLeft / range).toFixed(4) : '0');
 
     if (!this.stops.length) return;
     const pitch = this.stops.length > 1 ? this.stops[1].at - this.stops[0].at : clientWidth;

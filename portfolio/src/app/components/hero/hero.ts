@@ -4,7 +4,7 @@ import {
 import { STAGE, LetterArt } from '../../data/config';
 import { webpFor } from '../../data/images';
 import { MotionService, SceneHook } from '../../services/motion.service';
-import type { Art, LetterRenderer } from './letter-renderer';
+import { Art, LetterRenderer } from './letter-renderer';
 import { BASE_WIDTHS, Frame, LETTERS, SCENES, clamp, isWide, lerp, poses, svgPath } from './letters';
 
 /** 玻璃片的位置：左、上、寬、高，都是畫面的比例 */
@@ -25,9 +25,9 @@ type Pane = { el: HTMLElement; dx: number; dy: number };
  * 首屏：五個會伸縮的大字，往下捲換四種構圖，上面浮三片可以拖的毛玻璃。
  *
  * 捲動、伸縮、玻璃片與文案都在這裡算；字母交給 LetterRenderer（WebGL）畫，
- * 它還沒載好或裝置不支援時，用 SVG 畫同樣的形狀，少的只有「字裡露出作品」。
+ * 它還沒準備好或裝置不支援時，用 SVG 畫同樣的形狀，少的只有「字裡露出作品」。
  *
- * 減少動態模式（still）不註冊捲動場景、不載入 three.js：
+ * 減少動態模式（still）不註冊捲動場景、不啟動 WebGL：
  * 畫一次靜態的第一個構圖，其餘文案改成往下排。
  */
 @Component({
@@ -92,7 +92,9 @@ export class Hero implements AfterViewInit, OnDestroy, SceneHook {
 
       if (this.still) return;
       this.removeScene = this.motion.addScene(this);
-      void this.loadRenderer();
+      this.bindContext();
+      // 讓第一個畫面先出來，再準備 WebGL
+      setTimeout(() => this.startRenderer());
     });
   }
 
@@ -203,33 +205,39 @@ export class Hero implements AfterViewInit, OnDestroy, SceneHook {
     this.read();
   }
 
-  private async loadRenderer(): Promise<void> {
+  private startRenderer(): void {
+    if (this.cleanup.signal.aborted) return;
     try {
-      const { LetterRenderer } = await import('./letter-renderer');
-      if (this.cleanup.signal.aborted) return;
-
       const css = getComputedStyle(document.documentElement);
-      const color = (name: string) => `rgb(${css.getPropertyValue(name).trim().split(/\s+/).join(',')})`;
-      const canvas = this.canvas().nativeElement;
-      const renderer = new LetterRenderer(canvas, {
+      const color = (name: string) => css.getPropertyValue(name).trim().split(/\s+/).map((v) => +v / 255);
+      const renderer = new LetterRenderer(this.canvas().nativeElement, {
         paper: color('--paper-rgb'), ink: color('--ink-rgb'), accent: color('--accent-rgb'),
       });
-
-      // 顯示卡重置時退回 SVG，恢復後再換回來
-      const { signal } = this.cleanup;
-      canvas.addEventListener('webglcontextlost', () => this.setLive(false), { signal });
-      canvas.addEventListener('webglcontextrestored', () => this.setLive(true), { signal });
-
       renderer.resize(this.frame.W, this.frame.H);
       renderer.dress(this.artFor(this.copy.letters));
       this.renderer = renderer;
       this.write();
       this.setLive(true);
 
-      setTimeout(() => renderer.preload(this.copy.panes.map((p) => this.artFor(p.letters))), 1500);
+      // 其他三組圖只有滑鼠停在玻璃片上才看得到，觸控裝置不用先抓
+      if (this.hasHover) {
+        setTimeout(() => renderer.preload(this.copy.panes.map((p) => this.artFor(p.letters))), 1500);
+      }
     } catch (e) {
       console.warn('[hero] WebGL 無法使用，大字改用 SVG 顯示', e);
     }
+  }
+
+  /** 顯示卡重置時退回 SVG，恢復後整個重建 */
+  private bindContext(): void {
+    const { signal } = this.cleanup;
+    const canvas = this.canvas().nativeElement;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault(); // 不擋的話瀏覽器不會恢復它
+      this.renderer = undefined;
+      this.setLive(false);
+    }, { signal });
+    canvas.addEventListener('webglcontextrestored', () => this.startRenderer(), { signal });
   }
 
   private setLive(on: boolean): void {

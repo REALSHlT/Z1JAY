@@ -130,7 +130,7 @@ figcaption {
 }
 
 /* 捲進來時一張一張從右邊滑到定位，越後面的起點越遠。
-   進度過半（整區剛好填滿畫面）就全部到位；沒有場景系統時直接停在終點。 */
+   整區剛好填滿畫面時全部到位；沒有場景系統時直接停在終點。 */
 :host-context(html.motion-ok) .piece {
-  translate: calc((1 - min(var(--p, 1) * 2.2, 1)) * (10 + var(--i, 9) * 7) * 1vw) 0;
+  translate: calc((1 - var(--p, 1)) * (10 + var(--i, 9) * 7) * 1vw) 0;
 }

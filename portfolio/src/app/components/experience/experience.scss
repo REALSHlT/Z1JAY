@@ -1,4 +1,4 @@
-/* 經歷：一疊一樣寬、高度會變的年份。預設是全部展開；動態由 experience.ts 寫高度、字級、字寬和 --o（展開量）。 */
+/* 經歷：一疊一樣寬、高度會變的年份。預設是全部展開；動態由 experience.ts 寫高度、字級、字寬、內文的透明度和 --o（展開量，只給最後一個數字換色用）。 */
 
 .career {
   padding: 88px var(--gutter) 96px;
@@ -28,8 +28,8 @@ h3 span {
   font-stretch: 100%;
   white-space: nowrap;
 }
-/* 行高 1 時，數字上緣離行框頂端 .09em */
-h3 span { text-indent: 0; translate: 0 -.09em; }
+/* 行高 1 時，數字上緣離行框頂端 .09em；縮放也從這裡算起 */
+h3 span { text-indent: 0; translate: 0 -.09em; transform-origin: 0 .09em; }
 b { font-weight: inherit; }
 
 .text { min-width: 0; font-size: clamp(17px, 1.15vw, 22px); }
@@ -61,7 +61,6 @@ p { font-weight: 500; line-height: 1.7; text-wrap: pretty; }
 :host-context(html.motion-ok) {
   li { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; padding-bottom: 32px; }
   .text { min-height: 0; overflow: clip; }
-  .more { opacity: var(--o, 1); }
   .certs { translate: 0 var(--slack, 0); }
   /* 只有最後一個數字每年不同，展開時換成重點色 */
   b { color: color-mix(in srgb, rgb(var(--accent-rgb)) calc(var(--o, 0) * 100%), rgb(var(--ink-rgb))); }

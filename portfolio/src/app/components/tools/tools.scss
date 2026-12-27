@@ -45,7 +45,7 @@ app-shot {
     translateZ(calc((1 - cos(var(--turn))) * var(--r) - var(--w) * .09))
     rotateY(calc(var(--turn) * -1));
   /* 捲進來時兩側的圖從外面收攏 */
-  translate: calc((1 - min(var(--p, 1) * 2.2, 1)) * var(--q, 0) * 17vw) 0;
+  translate: calc((1 - var(--p, 1)) * var(--q, 0) * 17vw) 0;
   will-change: transform;
   pointer-events: auto;
 }

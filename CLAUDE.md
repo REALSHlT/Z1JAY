@@ -30,6 +30,8 @@ npm --prefix worker run deploy        # 部署 Cloudflare Worker
   重設只涵蓋站上有用到的標籤，用到新的標籤（如 `dl`、`table`）要自己補。
 - 分享連結的預覽：文字在 `portfolio/src/index.html`，圖是 `public/assets/share-cover.jpg`，原稿在 `tools/share-cover.html`。
   換圖時連檔名一起換，不然各平台會繼續用舊的快取。
+- 字體只載網站用到的字：`tools/font-text.mjs` 掃過 `src/app` 後把字填進 `index.html` 的字體網址，
+  start／build／deploy 前自動執行。開發中新打的字若變成系統字體，重開 dev server 就好。
 - `worker/src/index.js` — AI proxy（角色清洗、指令階層防護、每日預算上限、Turnstile）。
 
 ## 捲動動畫
@@ -38,16 +40,21 @@ npm --prefix worker run deploy        # 部署 Cloudflare Worker
   跑所有場景（先全部 read 再全部 write，避免逐場景強制 reflow）。元件用 `addScene({ read, write })` 掛進來。
   迴圈啟動時在 `<html>` 加 `motion-ok`；`watchHealth()` 只在「前景且穩定、rAF 仍一秒沒跳」
   時才拆掉它，rAF 恢復跳動會自我修復。
-- **`appScene` 指令** — 把元素穿越視窗的進度寫成 CSS 變數 `--p`（0–1），動畫用 `calc(var(--p) …)` 寫在 CSS。
+- **`appScene=".選擇器"` 指令** — 把這一區捲進來多少寫成 CSS 變數 `--p`（0–1），直接寫在選到的元素上，動畫用 `calc(var(--p) …)` 寫在 CSS。
 - 驅動源是捲動位置，所以天生可倒放。規約：
   - `var(--p, 預設值)`，預設值＝動畫終點狀態（JS 掛掉或減少動態時，版面停在可讀的樣子）
   - 會動的部分全部包在 `html.motion-ok` 下（元件裡寫 `:host-context(html.motion-ok)`）
+- 每一幀都會改的東西，照這兩條做，不然低階手機會掉幀：
+  - `--p`、`--q`、`--rail` 在 `styles.scss` 登記成不往下繼承，要寫在**用到它的元素**上，不要寫在整區上。
+    一般變數一改，底下每個子孫的樣式都要重算。元素很多時，直接寫 `clip-path`、`opacity` 這類屬性最快。
+  - Anybody 的字寬和字級每一幀變動時要**取整到固定級距**，剩下的差距用 `transform` 補（`products.ts` 的 `STRETCH_STEP`、
+    `experience.ts` 的 `SIZE_STEP`）。每個沒出現過的字寬，瀏覽器都要重造一份字體。
 - 每一區上方的留白都要比頂欄（64px）高，錨點直接對齊區塊頂端。
 
 ### 首屏大字舞台（`components/hero/`）
 
 - `letters.ts` — 純計算：可伸縮字形、四種構圖、捲動進度 → 每個字的位置。
-- `letter-renderer.ts` — three.js 繪製層，**動態 import**，不進首包。字是純平面，不加厚度、光影。
+- `letter-renderer.ts` — WebGL 繪製層，直接寫 WebGL2，不用 three.js。字是純平面，不加厚度、光影。
 - `hero.ts` — 掛進 MotionService 迴圈（不自己開 rAF），算伸縮、玻璃片、文案淡入淡出。
   WebGL 載好前或不支援時用同形狀的 SVG 頂著；減少動態模式只畫靜態的第一個構圖。
 - 文案、玻璃片、字裡放哪些圖都在 `config.ts` 的 `STAGE`。
@@ -59,7 +66,7 @@ npm --prefix worker run deploy        # 部署 Cloudflare Worker
 - 位置單位是 `--u`＝牆高的 1%，整面牆跟著螢幕高度縮放；寬版與手機各一套位置。
 - 可重用的兩塊，工具區也用它們：
   - `app-shot`（`components/shared/shot.ts`）— 雙色縮圖，滑過還原原色；觸控是捲到中間還原。濾鏡 `#duo` 在 `app.html`。
-  - `appRail`（`directives/rail.directive.ts`）— 可拖曳的長軌道，慣性、方向鍵、拖完擋 click；捲到哪裡寫成 `--rail`。
+  - `appRail`（`directives/rail.directive.ts`）— 可拖曳的長軌道，慣性、方向鍵、拖完擋 click；捲到哪裡寫成 `railDrift` 選到那個元素的 `--rail`。
     給 `railStops`（選擇器）就多了對齊點：每一項離中央幾格寫成 `--q`，`nearest()` 是目前中央那一項。
 
 ### Blender 工具弧形牆（`components/tools/`）
@@ -73,7 +80,7 @@ npm --prefix worker run deploy        # 部署 Cloudflare Worker
 ### AI 產品（`components/products/`）
 
 - 內容在 `config.ts` 的 `AI_PRODUCTS`。
-- Snapbrify：六層貼圖疊在同一個位置，每幀只改 `clip-path` 的左緣（`--edge`），切線兩側的圖案才對得上。
+- Snapbrify：六層貼圖疊在同一個位置，每幀只改 `clip-path` 的左緣，切線兩側的圖案才對得上。
   下面的大字和長條共用同一個焦點，`fitWord()` 算出每個字母的寬度，總寬固定等於滿版。
 - 貼圖在 `public/assets/images/maps/`，用 `node tools/bake-maps.mjs <資料夾>` 從 Snapbrify 的
   Blender 外掛快取（`~/SnapbrifyTextures/<專案>/`）產生，不走 `images.ts`。

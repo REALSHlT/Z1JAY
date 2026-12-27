@@ -5,8 +5,10 @@
     <div class="pin">
       <div #stage class="stage">
         @for (m of maps; track m.id; let i = $index) {
-          <div #layer class="layer" [class.on]="picked() === i || (touch && current() === i)"
-               [style.--i]="i" [style.--duo]="image(m.id, 'duo')" [style.--raw]="image(m.id, 'raw')"></div>
+          <div #layer class="cut" [style.--i]="i">
+            <div class="map" [class.on]="picked() === i || (touch && current() === i)"
+                 [style.--duo]="image(m.id, 'duo')" [style.--raw]="image(m.id, 'raw')"></div>
+          </div>
         }
         <ul>
           @for (m of maps; track m.id; let i = $index) {
