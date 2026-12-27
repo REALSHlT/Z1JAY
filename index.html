@@ -1,50 +1,40 @@
 <!doctype html>
-<html lang="zh-TW" class="scroll-smooth" data-theme="brut">
+<html lang="zh-TW">
 <head>
   <meta charset="utf-8">
-  <title>Z1JAY | 3D 動畫 &amp; 數位藝術家</title>
+  <title>林子傑 Z1JAY｜3D 動畫與 AI 工具</title>
   <base href="/Z1JAY/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Z1JAY（林子傑）— 3D Generalist 與 AI 工作流程開發。Blender 一條龍製作、角色綁定與動態捕捉、NPR 渲染，以及生成式 AI 的產品化整合。">
+  <meta name="description" content="林子傑（Z1JAY）的作品集。做 3D 動畫，也做讓 3D 更快的工具：獨立完成的動畫《The Gentle Trigger》、Blender 外掛 Paintopo，以及把照片變成 3D 材質的 AI 產品 Snapbrify。">
   <meta name="author" content="Z1JAY 林子傑">
-  <meta name="theme-color" content="#f3efe6">
+  <meta name="theme-color" content="#f1f1ee">
   <link rel="canonical" href="https://realshlt.github.io/Z1JAY/">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 
-  <!-- ── 社群分享卡片 ── -->
+  <!-- ── 分享連結時的預覽 ──
+       圖的原稿在 tools/share-cover.html。換圖時連檔名一起換，不然各平台會繼續用舊的快取。 -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Z1JAY">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:url" content="https://realshlt.github.io/Z1JAY/">
-  <meta property="og:title" content="Z1JAY | 3D 動畫 &amp; 數位藝術家">
-  <meta property="og:description" content="Blender 一條龍製作、角色綁定與動態捕捉、NPR 渲染，以及生成式 AI 的產品化整合。">
-  <meta property="og:image" content="https://realshlt.github.io/Z1JAY/assets/og-cover.jpg">
+  <meta property="og:title" content="林子傑 Z1JAY｜3D 動畫與 AI 工具">
+  <meta property="og:description" content="獨立完成的 3D 動畫《The Gentle Trigger》、Blender 外掛 Paintopo、AI 產品 Snapbrify。">
+  <meta property="og:image" content="https://realshlt.github.io/Z1JAY/assets/share-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Z1JAY — 3D Generalist × AI Workflow">
+  <meta property="og:image:alt" content="大字 Z1JAY，字裡透出 3D 動畫與 Blender 工具的畫面">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Z1JAY | 3D 動畫 &amp; 數位藝術家">
-  <meta name="twitter:description" content="3D Generalist 與 AI 工作流程開發。Blender 一條龍製作、綁定、動捕、NPR 渲染。">
-  <meta name="twitter:image" content="https://realshlt.github.io/Z1JAY/assets/og-cover.jpg">
 
   <!--
     ── 字體 ──
-    刻意放在這裡而不是 styles.scss 的 @import：
-    1. @import 會等 CSS 下載完才開始抓字體（序列化），<link> 則能平行下載。
-    2. Angular 的 font inlining 會把 Google 的 CSS 整份展開進 bundle —
-       光是 Noto Sans TC 的上百個 unicode-range 子集就有 432 條 @font-face、
-       近 500KB，再被 critical CSS 複製一份進 index.html。已在 angular.json 關閉。
-
-    Material Symbols 一定要帶 icon_names 做子集化：
-    完整可變字體是 3.96MB，只取站上實際用到的 50 個圖示後是 58KB。
-    新增圖示時務必同步更新這串清單，否則新圖示會顯示成空白方框。
+    只載網站用到的字：網址最後那一串由 tools/font-text.mjs 在建置前自動填，不要手改。
+    放在這裡而不是 styles.scss 的 @import，才能和 CSS 平行下載。
   -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Space+Mono:wght@400;700&amp;family=Noto+Sans+TC:wght@400;700;900&amp;display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;icon_names=accessibility_new,alternate_email,animation,auto_awesome,bolt,build,call,check_circle,cloud,delete,delete_sweep,deployed_code,download,face,flip_camera_ios,forum,fullscreen,fullscreen_exit,handshake,home,info,mail,memory,north_east,open_in_new,palette,person,play_arrow,precision_manufacturing,progress_activity,psychology,psychology_alt,restart_alt,rocket_launch,school,send,skeleton,smart_toy,south,sports_esports,stop,swap_horiz,texture,timeline,verified,videocam,view_in_ar,visibility_off,warning,workspace_premium&amp;display=block">
-<link rel="stylesheet" href="styles-VACGYM4B.css"></head>
-<body class="bg-surface text-on-surface antialiased">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,900&amp;family=Noto+Sans+TC:wght@400..900&amp;display=swap&amp;text=%20%21%22%23%24%25%26%27%28%29%2A%2B%2C%2D%2E%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D%7E·—…、。《》「」一七上下不並中主之也了事互些人什今仔他以任佈位低作你使來例信修俯個做偶傑元先光入內全兩六具再凸凹出刀分列到制前創力動務勞包化半印卷原去參及反取另可台右同向含告品哪問單器四圈國圍圖團在地坊坐垂型報場填境墜士外大失奏好始媒子字孩學宇完宙定室容實寫寶封對導小展屬嶺工左巨差已市布師帳年序府庭廂廊廣建式張形影役往後得從復心快想意態成我或戲戶房所扇手打找技把拖招捉捕掛採接控推描插援搭擬支收改攻政敗教整數文料新方於日早明昏是時景暗曳更書會月有服朝期本材東林果架染柔格桶械棚業構樓標模樣機檔步歷比水沫法泡洞流海液涵清測渲源瀏為無照燈營牆片牌牙物獨玩玻現理璃環生產用畢畫登發白的皮直看矮石硬碩示科程積穿立站端等答算箱節範篇粗精糙系紙紮細組結絡給綁經網線編練縫繪續置署美義習翻聊聖聯聲育腦腳膛自至與舉舊色草落著蓋號術表補裡製複要視覽角計記設試語課調論講證識譯讀變讓負販責貼資賣質走起越跑跳車軸較輛輸辨述這通造連進遊運過道還邊那部都配重金釘鋪錄鏡鐘門閉開間關附階隙際雄集難雪雲電面革靴音響頂順預頭題額顏願顯風飲香驟骨體高麼黃黑點（），：；？">
+<link rel="stylesheet" href="styles-HKFSACZI.css"></head>
+<body>
   <app-root></app-root>
-<link rel="modulepreload" href="chunk-2NFLSA4Y.js"><script src="main-R3ZUOLLQ.js" type="module"></script></body>
+<link rel="modulepreload" href="chunk-2NFLSA4Y.js"><script src="main-3DF74ORH.js" type="module"></script></body>
 </html>
