@@ -15,6 +15,7 @@ npm --prefix worker run deploy        # 部署 Cloudflare Worker
 ```
 
 ⚠️ 部署只能用 `run deploy`。拿 `run build` 的產物去跑 `publish.mjs`，網址前綴會錯，整站白屏。
+推送前確認根目錄 `index.html` 裡是 `<base href="/Z1JAY/">`。
 
 ⚠️ `publish.mjs` 會**清空根目錄中不在 KEEP 白名單的所有檔案**再複製產物。
 根目錄要新增任何非產物檔案，必須同步加進它的 KEEP 清單，否則下次部署就被刪。
