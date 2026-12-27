@@ -32,11 +32,14 @@ export const smoothstep = (from: number, to: number, v: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-/** 頂欄高度 + 一點空隙，大字從這條線以下開始 */
+/** 頂欄高度 + 一點空隙。頂欄在的時候，大字從這條線以下開始 */
 const TOP = 72;
 
-/** 畫面尺寸。floor 是首屏標題的上緣（已含間隔）— 橫排的大字不能低過這條線 */
-export type Frame = { W: number; H: number; floor: number };
+/**
+ * 畫面尺寸。floor 是首屏標題的上緣（已含間隔）— 橫排的大字不能低過這條線。
+ * bar：頂欄一開始就在（減少動態模式）。平常它到最後一個構圖才滑進來，前三個構圖可以用到畫面頂端
+ */
+export type Frame = { W: number; H: number; floor: number; bar: boolean };
 
 /** 用左右分欄的寬版構圖。手機橫放很矮，也得用寬版；與 hero.scss 的 $wide 一致 */
 export const isWide = ({ W, H }: Frame): boolean => W >= 840 || (W >= 600 && W > H);
@@ -172,24 +175,26 @@ function stack(x0: number, x1: number, y0: number, y1: number, gap: number, heig
 
 /** 0 橫排、1 巨大的 Z、2 整疊壓扁、3 巨大的 A1 */
 function compose(scene: number, frame: Frame, widths: readonly number[]): Rect[] {
-  const { W, H, floor } = frame;
+  const { W, H, floor, bar } = frame;
   /** 左右留白，與 styles.scss 的 --gutter 一致 */
   const g = W >= 840 ? 48 : 16;
+  /** 前三個構圖的上緣：頂欄不在時，上方留白和左右一樣 */
+  const top = bar ? TOP : g;
 
   if (isWide(frame)) {
     switch (scene) {
       case 0:
-        return row(g, W - g, TOP + 8, Math.min(H * 0.66, floor - TOP - 8), 12, widths);
+        return row(g, W - g, top, Math.min(TOP + 8 + H * 0.66, floor) - top, 12, widths);
       case 1: {
         const s = (W - g - W * 0.57 - 36) / 4;
         const y = H - H * 0.27 - 40;
         return [
-          [-W * 0.02, TOP + 36, W * 0.54, H - TOP + 30],
+          [-W * 0.02, top, W * 0.54, H + 66 - top],
           ...[0, 1, 2, 3].map((i): Rect => [W * 0.57 + i * (s + 12), y, s, H * 0.27]),
         ];
       }
       case 2:
-        return stack(W * 0.42, W + 60, TOP, H - 32, 12, [1.2, 0.8, 1.5, 0.75, 1.1]);
+        return stack(W * 0.42, W + 60, top, H - 32, 12, [1.2, 0.8, 1.5, 0.75, 1.1]);
       default: {
         const s = W * 0.078;
         const small = (i: number): Rect => [g + i * (s + 12), H * 0.76, s, H * 0.18];
@@ -201,17 +206,17 @@ function compose(scene: number, frame: Frame, widths: readonly number[]): Rect[]
 
   switch (scene) {
     case 0:
-      return row(g, W - g, TOP, Math.min(H * (W >= 600 ? 0.68 : 0.56), floor - TOP), 6, widths);
+      return row(g, W - g, top, Math.min(TOP + H * (W >= 600 ? 0.68 : 0.56), floor) - top, 6, widths);
     case 1: {
       const s = (W - 2 * g - 18) / 4;
       const y = TOP + H * 0.43;
       return [
-        [-12, TOP, W * 0.94, H * 0.41],
+        [-12, top, W * 0.94, TOP + H * 0.41 - top],
         ...[0, 1, 2, 3].map((i): Rect => [g + i * (s + 6), y, s, H * 0.1]),
       ];
     }
     case 2:
-      return stack(g, W + 20, TOP, TOP + H * 0.52, 7, [1.2, 0.8, 1.4, 0.8, 1.1]);
+      return stack(g, W + 20, top, TOP + H * 0.52, 7, [1.2, 0.8, 1.4, 0.8, 1.1]);
     default: {
       const s = (W - 2 * g - 12) / 3;
       const small = (i: number): Rect => [g + i * (s + 6), TOP + H * 0.44, s, H * 0.09];

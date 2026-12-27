@@ -1,6 +1,9 @@
 import { AfterViewInit, Component, NgZone, OnDestroy, inject, signal } from '@angular/core';
 import { NAV_LINKS } from '../../data/config';
 
+/** 首屏舞台剩下不到這個比例時，最後一段文案（AI 做進流程）正好浮現，頂欄也在這時滑進來 */
+const LAST_SCENE = .3;
+
 @Component({
   selector: 'app-nav',
   standalone: true,
@@ -12,8 +15,13 @@ export class Nav implements AfterViewInit, OnDestroy {
 
   readonly links = NAV_LINKS;
 
-  /** 頂欄底下是一般內容（不是首屏大字）— 要加毛玻璃才讀得清楚 */
-  readonly over = signal(false);
+  /** 減少動態模式的首屏不釘住、也沒有動畫，頂欄從頭到尾都在 */
+  private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** 首屏動畫還沒演到最後一段 — 頂欄先收起來，畫面只留大字 */
+  readonly away = signal(!this.still);
+  /** 要不要毛玻璃。只有減少動態模式停在最頂端時不用，那裡頂欄後面是空的 */
+  readonly over = signal(!this.still);
   /** 頂欄底下是黑底區塊（標了 data-dark 的）— 改用深色玻璃、白字 */
   readonly dark = signal(false);
   readonly active = signal<string>('hero');
@@ -38,19 +46,21 @@ export class Nav implements AfterViewInit, OnDestroy {
       if (el) this.observer.observe(el);
     }
 
-    // ── 頂欄毛玻璃 ──
-    // 大字舞台釘住時字母都在頂欄下方，不用墊；舞台開始往上捲走（或根本沒釘住）才需要。
+    // ── 頂欄的收放與底色 ──
     // 監聽掛在 Angular 區域外；signal 用 Object.is 去重，
     // 所以只有 true↔false 真的改變時才會觸發一次變更偵測。
     this.zone.runOutsideAngular(() => {
       const hero = document.getElementById('hero');
-      const pinned = !matchMedia('(prefers-reduced-motion: reduce)').matches;
       const darkZones = [...document.querySelectorAll('[data-dark]')];
       const onScroll = () => {
-        const next = pinned && hero
-          ? hero.getBoundingClientRect().bottom < window.innerHeight - 8
-          : window.scrollY > 8;
-        if (next !== this.over()) this.zone.run(() => this.over.set(next));
+        if (this.still) {
+          const over = window.scrollY > 8;
+          if (over !== this.over()) this.zone.run(() => this.over.set(over));
+        } else if (hero) {
+          const { bottom, height } = hero.getBoundingClientRect();
+          const away = bottom > height * LAST_SCENE;
+          if (away !== this.away()) this.zone.run(() => this.away.set(away));
+        }
 
         // 以頂欄的中線為準
         const dark = darkZones.some((el) => {

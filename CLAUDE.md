@@ -58,6 +58,8 @@ npm --prefix worker run deploy        # 部署 Cloudflare Worker
 - `hero.ts` — 掛進 MotionService 迴圈（不自己開 rAF），算伸縮、玻璃片、文案淡入淡出。
   WebGL 載好前或不支援時用同形狀的 SVG 頂著；減少動態模式只畫靜態的第一個構圖。
 - 文案、玻璃片、字裡放哪些圖都在 `config.ts` 的 `STAGE`。
+- 頂欄在前三個構圖收在畫面上方，演到最後一段文案才滑進來（`nav.ts` 的 `LAST_SCENE`）。
+  所以前三個構圖的大字可以頂到畫面上緣，最後一個要讓出頂欄的高度。減少動態模式的頂欄一直都在。
 
 ### 3D 動畫展牆（`components/projects/`）
 

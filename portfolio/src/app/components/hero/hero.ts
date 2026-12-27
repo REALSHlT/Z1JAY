@@ -59,7 +59,7 @@ export class Hero implements AfterViewInit, OnDestroy, SceneHook {
   private removeScene?: () => void;
   private renderer?: LetterRenderer;
 
-  private frame: Frame = { W: 1, H: 1, floor: 1 };
+  private frame: Frame = { W: 1, H: 1, floor: 1, bar: this.still };
   /** 舞台上緣相對視窗的位置，與可捲動的總距離 */
   private top = 0;
   private travel = 1;
@@ -176,7 +176,7 @@ export class Hero implements AfterViewInit, OnDestroy, SceneHook {
       const w = width * W;
       const h = height * H;
       const x = clamp(left * W + dx, 0, W - w);
-      const y = clamp(top * H + dy, 64, H - h) - gone * H * (.95 + i * .08);
+      const y = clamp(top * H + dy, this.still ? 64 : 0, H - h) - gone * H * (.95 + i * .08);
       el.style.width = `${w}px`;
       el.style.height = `${h}px`;
       el.style.transform = `translate(${x}px, ${y}px)`;
@@ -200,7 +200,7 @@ export class Hero implements AfterViewInit, OnDestroy, SceneHook {
     const { clientWidth, clientHeight } = this.board().nativeElement;
     // 首屏標題貼著底部排，它的上緣就是大字能長到的最低點
     const title = this.says()[0].nativeElement.offsetTop;
-    this.frame = { W: clientWidth || 1, H: clientHeight || 1, floor: title - TITLE_GAP };
+    this.frame = { W: clientWidth || 1, H: clientHeight || 1, floor: title - TITLE_GAP, bar: this.still };
     this.renderer?.resize(this.frame.W, this.frame.H);
     this.read();
   }

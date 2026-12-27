@@ -9,8 +9,9 @@
   justify-content: space-between;
   align-items: center;
 
-  /* 離開大字舞台後，底下是一般內容，頂欄自己也變成毛玻璃 */
-  &.frost { border: 0; box-shadow: none; transition: background-color .3s, color .3s; }
+  &.frost { border: 0; box-shadow: none; transition: transform .45s cubic-bezier(.2, .7, .2, 1), background-color .3s, color .3s; }
+  /* 首屏動畫進行中，整條收到畫面上方；用鍵盤 Tab 到裡面的連結時會滑出來 */
+  &.away:not(:has(:focus-visible)) { transform: translateY(-100%); }
   &.dark { color: rgb(var(--paper-rgb)); background: rgb(var(--ink-rgb) / .64); }
 }
 
